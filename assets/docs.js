@@ -5,37 +5,42 @@
 (function () {
   'use strict';
 
-  /* ---------------- 导航（加页面 = 在这里加一行） ---------------- */
+  /* ---------------- 导航（加页面 = 在这里加一行） ----------------
+     编号规则：第 1 章用 1.x，第 2 章用 2.x。前面的分组没有 n，
+     侧栏会留一个空位把文字对齐。                                    */
 
   var NAV = [
     { group: '开始', items: [
-      { f: 'index.html',        n: '0', t: '这份手册怎么用' },
-      { f: 'c-vibe.html',       n: '1', t: '先说说 vibe coding' }
+      { f: 'index.html',        t: '这份手册怎么用' },
+      { f: 'c-vibe.html',       t: '先说说 vibe coding' }
     ]},
-    { group: '原理 · 第 1 节课', items: [
-      { f: 'c-agent.html',      n: '2', t: '模型与 Agent' },
-      { f: 'c-prompt.html',     n: '3', t: '怎么跟 Agent 说话' },
-      { f: 'c-session.html',    n: '4', t: '会话与上下文' },
-      { f: 'c-paradigms.html',  n: '5', t: '三种经典范式' },
-      { f: 'c-loop.html',       n: '6', t: 'Agent 循环' },
-      { f: 'c-harness.html',    n: '7', t: 'Harness：模型怎么变成产品' },
-      { f: 'c-skills.html',     n: '8', t: '怎么用 Skill' },
-      { f: 'c-tools.html',      n: '9', t: '工具地图与怎么选' }
+    { ch: 1, group: '第 1 章 · 大模型与智能体 · 原理', items: [
+      { f: 'c-agent.html',      n: '1.1',  t: '模型与 Agent' },
+      { f: 'c-prompt.html',     n: '1.2',  t: '怎么跟 Agent 说话' },
+      { f: 'c-session.html',    n: '1.3',  t: '会话与上下文' },
+      { f: 'c-paradigms.html',  n: '1.4',  t: '三种经典范式' },
+      { f: 'c-loop.html',       n: '1.5',  t: 'Agent 循环' },
+      { f: 'c-harness.html',    n: '1.6',  t: 'Harness：模型怎么变成产品' },
+      { f: 'c-skills.html',     n: '1.7',  t: '怎么用 Skill' },
+      { f: 'c-tools.html',      n: '1.8',  t: '工具地图与怎么选' }
     ]},
-    { group: '动手 · 第 2–3 节课', items: [
-      { f: 'api.html',          n: '10', t: '拿到你的 API Key' },
-      { f: 'node.html',         n: '11', t: '安装 Node.js' },
-      { f: 'dsh.html',          n: '12', t: 'DeepSeek Harness' },
-      { f: 'claude-code.html',  n: '13', t: 'Claude Code' },
-      { f: 'codex.html',        n: '14', t: 'Codex' },
-      { f: 'cc-switch.html',    n: '15', t: 'cc-switch' }
+    { ch: 1, group: '第 1 章 · 大模型与智能体 · 动手', items: [
+      { f: 'api.html',          n: '1.9',  t: '拿到你的 API Key' },
+      { f: 'node.html',         n: '1.10', t: '安装 Node.js' },
+      { f: 'dsh.html',          n: '1.11', t: 'DeepSeek Harness' },
+      { f: 'claude-code.html',  n: '1.12', t: 'Claude Code' },
+      { f: 'codex.html',        n: '1.13', t: 'Codex' },
+      { f: 'cc-switch.html',    n: '1.14', t: 'cc-switch' }
+    ]},
+    { ch: 2, group: '第 2 章 · 遗传算法', items: [
+      { f: 'ga/index.html',     t: '遗传算法求解 TSP · 课堂任务' }
     ]},
     { group: '其他', items: [
-      { f: 'relay.html',        n: '16', t: '想用别的模型' },
-      { f: 'tasks.html',        n: '17', t: '四个练习任务' }
+      { f: 'relay.html',        t: '想用别的模型' },
+      { f: 'tasks.html',        t: '练习任务' }
     ]},
     { group: '帮助', items: [
-      { f: 'help.html',         n: '18', t: '排错 · 术语 · 速查' }
+      { f: 'help.html',         t: '排错 · 术语 · 速查' }
     ]}
   ];
   var FLAT = [];
@@ -50,9 +55,32 @@
     last = last.replace(/\.html?$/i, '');
     return last ? last + '.html' : 'index.html';
   })(location.pathname);
+  /* NAV 里的 f 是「从站点根算起」的路径（第 2 章在 ga/ 下）。
+     全站文件名唯一，所以先用文件名定位当前项，再由它推出：
+       ROOT   从当前页回到站点根的相对前缀（'' 或 '../'）
+       curCh  当前页属于哪一章（null = 不限，显示全部导航） */
+  /* 注意：根目录、ga/、search/ 下都有 index.html，只比文件名会全部命中最后一个。
+     改成「用当前路径的后缀去匹配 NAV 里的相对路径」，并取最后一个匹配项
+     （index.html 的条目在前，ga/index.html、search/index.html 在后，所以更具体的会赢）。 */
+  var locStem = decodeURIComponent(location.pathname).replace(/\.html?$/i, '');
   var curIdx = -1;
-  FLAT.forEach(function (it, i) { if (it.f === here) curIdx = i; });
+  FLAT.forEach(function (it, i) {
+    var f = it.f.replace(/\.html$/i, '');
+    if (locStem === f || locStem.slice(-(f.length + 1)) === '/' + f) curIdx = i;
+  });
   var cur = curIdx >= 0 ? FLAT[curIdx] : FLAT[0];
+  var ROOT = '';
+  if (curIdx >= 0) {
+    var segs = FLAT[curIdx].f.split('/');
+    ROOT = new Array(segs.length).join('../');
+  }
+  function url(f) { return ROOT + f; }
+  var curCh = null;
+  if (curIdx >= 0) {
+    NAV.forEach(function (g) {
+      if (g.ch && g.items.indexOf(FLAT[curIdx]) >= 0) curCh = g.ch;
+    });
+  }
 
   /* ---------------- 工具 ---------------- */
 
@@ -144,19 +172,123 @@
   });
   window.addEventListener('orientationchange', function () { setTimeout(buildScrollHints, 320); });
 
+  /* ---------------- 侧栏分组：可折叠 ----------------
+     七个分组（开始 / 第 1 章原理 / 第 1 章动手 / 第 2 章原理 / 第 2 章动手 /
+     其他 / 帮助）默认全部展开，点分组标题就能收起来；收起状态存在本机。
+     当前页所在的分组永远强制展开，免得学生找不到自己在哪。 */
+
+  var STORE_COLLAPSED = 'docs-nav-collapsed';
+
+  function readCollapsed() {
+    try {
+      var raw = localStorage.getItem(STORE_COLLAPSED);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Object.prototype.toString.call(arr) === '[object Array]' ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function writeCollapsed(list) {
+    try { localStorage.setItem(STORE_COLLAPSED, JSON.stringify(list)); } catch (e) {}
+  }
+
   function buildSidebar() {
     var sb = document.getElementById('sidebar');
     if (!sb) return;
-    var h = '<a class="brand" href="index.html"><b>人工智能导论 · 实操手册</b>' +
-            '<span>把 AI 装进你的电脑</span></a><nav>';
-    NAV.forEach(function (g) {
-      h += '<div class="grp">' + g.group + '</div>';
+    var collapsed = readCollapsed();
+
+    var h = '<div class="navtop">' +
+              '<button type="button" class="navtoggle" data-nav="expand">全部展开</button>' +
+              '<button type="button" class="navtoggle" data-nav="collapse">全部折叠</button>' +
+            '</div>' +
+            '<a class="brand" href="' + url('index.html') + '"><b>人工智能导论 · 实操手册</b>' +
+            '<span>从大模型到遗传算法</span></a><nav>';
+
+    NAV.forEach(function (g, gi) {
+      // 当前页所属章节之外的组不渲染（第一章的 14 条不再混进第 2 章的侧栏）
+      if (curCh && g.ch && g.ch !== curCh) return;
+      // 当前页在不在这组里？在的话强制展开
+      var holdsCurrent = g.items.some(function (it) { return it.f === here; });
+      var isCollapsed = !holdsCurrent && collapsed.indexOf(g.group) >= 0;
+
+      h += '<div class="grp' + (isCollapsed ? ' collapsed' : '') + '" data-group="' + gi + '"' +
+           ' role="button" tabindex="0" aria-expanded="' + (isCollapsed ? 'false' : 'true') + '">' +
+           '<span class="caret" aria-hidden="true">▾</span>' +
+           '<span class="gt">' + g.group + '</span></div>';
+
+      h += '<div class="gitems"' + (isCollapsed ? ' hidden' : '') + '>';
       g.items.forEach(function (it) {
-        h += '<a href="' + it.f + '"' + (it.f === here ? ' class="on"' : '') + '>' +
-             '<span class="num">' + it.n + '</span><span>' + it.t + '</span></a>';
+        // 没编号的条目也渲染一个空的 .num，这样文字左边界仍然对齐
+        h += '<a href="' + url(it.f) + '"' + (it.f === here ? ' class="on"' : '') + '>' +
+             '<span class="num' + (it.n ? '' : ' empty') + '">' + (it.n || '') + '</span>' +
+             '<span>' + it.t + '</span></a>';
+      });
+      h += '</div>';
+    });
+
+    /* 跨章入口：本页侧栏只显示本章，其余章节在这里列出 */
+    if (curCh) {
+      var others = [];
+      NAV.forEach(function (g) { if (g.ch && g.ch !== curCh && g.items[0]) others.push(g); });
+      var seen = {};
+      others = others.filter(function (g) { if (seen[g.ch]) return false; seen[g.ch] = 1; return true; });
+      if (others.length) {
+        h += '<div class="chswitch-wrap">';
+        others.forEach(function (g) {
+          h += '<div class="grp chswitch" data-href="' + url(g.items[0].f) + '"' +
+               ' role="button" tabindex="0"><span class="gt">' + g.group.replace(' · ', ' · ').split(' · 动手')[0] +
+               '</span><span class="caret" aria-hidden="true">→</span></div>';
+        });
+        h += '</div>';
+      }
+    }
+
+    sb.innerHTML = h + '</nav>';
+
+    /* --- 折叠交互 --- */
+    function apply(group, on) {
+      var grp = sb.querySelector('.grp[data-group="' + group + '"]');
+      var items = grp && grp.nextElementSibling;
+      if (!grp || !items) return;
+      grp.classList.toggle('collapsed', on);
+      grp.setAttribute('aria-expanded', on ? 'false' : 'true');
+      items.hidden = on;
+    }
+
+    Array.prototype.forEach.call(sb.querySelectorAll('.grp'), function (grp) {
+      // 跨章入口：不是折叠组，点一下跳过去
+      if (grp.classList.contains('chswitch')) {
+        var go = function () { location.href = grp.getAttribute('data-href'); };
+        grp.addEventListener('click', go);
+        grp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+        });
+        return;
+      }
+      var name = NAV[Number(grp.getAttribute('data-group'))].group;
+      function toggle() {
+        var on = !grp.classList.contains('collapsed');
+        apply(grp.getAttribute('data-group'), on);
+        var list = readCollapsed();
+        var i = list.indexOf(name);
+        if (on && i < 0) list.push(name);
+        if (!on && i >= 0) list.splice(i, 1);
+        writeCollapsed(list);
+      }
+      grp.addEventListener('click', toggle);
+      grp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
       });
     });
-    sb.innerHTML = h + '</nav>';
+
+    Array.prototype.forEach.call(sb.querySelectorAll('[data-nav]'), function (b) {
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('data-nav') === 'collapse';
+        Array.prototype.forEach.call(sb.querySelectorAll('.grp[data-group]'), function (grp) {
+          apply(grp.getAttribute('data-group'), on);
+        });
+        writeCollapsed(on ? NAV.map(function (g) { return g.group; }) : []);
+      });
+    });
   }
 
   /* ---------------- 顶栏 ---------------- */
@@ -166,7 +298,7 @@
     if (!tb) return;
     tb.innerHTML =
       '<button class="iconbtn" id="menubtn" aria-label="目录">☰ 目录</button>' +
-      '<div class="crumb">实操手册 <span class="muted">/</span> <b>' + cur.t + '</b></div>' +
+      '<div class="crumb">人工智能导论 <span class="muted">/</span> <b>' + cur.t + '</b></div>' +
       '<div class="spacer"></div>' +
       '<div class="os-switch" role="group" aria-label="切换操作系统">' +
         '<button data-set-os="mac"><span class="full">macOS / Linux</span><span class="short">Mac</span></button>' +
@@ -196,6 +328,13 @@
 
   /* ---------------- 正文标题锚点 + 右侧目录 ---------------- */
 
+  /* ---------------- 正文标题锚点 + 右侧目录 ----------------
+     右侧目录可以只显示 h2（「只看大标题」），也可以展开到 h3。
+     像 2.8 作业页那种有四十来个标题的页面，默认收起小节，不然目录本身
+     就比正文还长。状态记在本机。 */
+
+  var STORE_TOC = 'docs-toc-detail';
+
   function buildTOC() {
     var art = document.querySelector('article');
     if (!art) return;
@@ -214,12 +353,33 @@
 
     var toc = document.getElementById('toc');
     if (!toc) return;
-    var h = '<div class="h">本页内容</div>';
+    var subCount = list.filter(function (x) { return x.tagName === 'H3'; }).length;
+
+    var h = '<div class="h"><span>本页内容</span>' +
+            (subCount ? '<button type="button" class="tocbtn" id="tocbtn"></button>' : '') +
+            '</div>';
     list.forEach(function (x) {
       h += '<a href="#' + x.id + '"' + (x.tagName === 'H3' ? ' class="lv3"' : '') + '>' +
            x.textContent.replace(/#$/, '') + '</a>';
     });
     toc.innerHTML = h;
+
+    /* 小节多的时候默认只显示大标题 */
+    var stored = store(STORE_TOC);
+    var showSub = stored === null ? (subCount <= 16) : stored === '1';
+    var btn = document.getElementById('tocbtn');
+    function applyToc() {
+      toc.classList.toggle('compact', !showSub);
+      if (btn) btn.textContent = showSub ? '只看大标题' : '显示小节';
+    }
+    if (btn) {
+      btn.addEventListener('click', function () {
+        showSub = !showSub;
+        store(STORE_TOC, showSub ? '1' : '0');
+        applyToc();
+      });
+    }
+    applyToc();
 
     var links = toc.querySelectorAll('a');
     function spy() {
@@ -336,9 +496,9 @@
     var prev = curIdx > 0 ? FLAT[curIdx - 1] : null;
     var next = curIdx >= 0 && curIdx < FLAT.length - 1 ? FLAT[curIdx + 1] : null;
     p.innerHTML =
-      (prev ? '<a href="' + prev.f + '"><span class="lbl">← 上一页</span><span class="ttl">' + prev.t + '</span></a>'
+      (prev ? '<a href="' + url(prev.f) + '"><span class="lbl">← 上一页</span><span class="ttl">' + prev.t + '</span></a>'
             : '<span class="empty"></span>') +
-      (next ? '<a class="next" href="' + next.f + '"><span class="lbl">下一页 →</span><span class="ttl">' + next.t + '</span></a>'
+      (next ? '<a class="next" href="' + url(next.f) + '"><span class="lbl">下一页 →</span><span class="ttl">' + next.t + '</span></a>'
             : '<span class="empty"></span>');
   }
 

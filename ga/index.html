@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-os="mac">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章 · 遗传算法：自己写一个求解 TSP · 人工智能导论实操手册</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div id="shell">
+  <aside id="sidebar"></aside>
+  <div>
+    <header id="topbar"></header>
+    <main id="main">
+      <article>
+
+        <div style="margin-bottom:10px">
+          <span class="pill">第 2 章 · 遗传算法</span>
+        </div>
+
+        <h1>第 2 章 · 遗传算法：自己写一个求解 TSP</h1>
+        <p class="lede">这一章只做一件事：<b>你自己写一个遗传算法，把旅行商问题（TSP）解出来</b>。不调模型、不装框架，就用 Python 标准库。老师的 playground 用来对照和观察，算法本体必须是你自己写的。</p>
+
+        <h2 id="题目">一、题目：旅行商问题</h2>
+        <p>给 41 个城市，找一条<b>走遍每个城市一次、最后回到起点</b>的闭合路线，让总里程最短。</p>
+        <p>难点在于方案数：41 个城市的排列有 <b>41! ≈ 3.3×10⁴⁹</b> 种，正着走和倒着走是同一条路，实际也有约 1.6×10⁴⁹ 种。一秒试十亿条，试完要 <b>10³² 年</b>量级。而且 TSP 没有导数可用——路线里换个顺序，长度会跳变，梯度类方法直接失效。<b>这类「离散、组合、没有梯度」的问题，正是遗传算法的战场。</b></p>
+
+        <div class="tw">
+          <table>
+            <tr><th style="width:38%">走法</th><th style="width:30%">总里程</th><th>说明</th></tr>
+            <tr><td>随机乱排一遍（平均）</td><td>约 <b>348 003 km</b></td><td>什么都不优化时的基线</td></tr>
+            <tr><td>最近邻贪心（每次都去最近的没去过的城市）</td><td>约 <b>90 938 km</b></td><td>经典启发式，用来当及格线</td></tr>
+            <tr><td>你写的遗传算法</td><td>约 <b>86 000 km</b></td><td>目标：稳定地赢过贪心</td></tr>
+          </table>
+        </div>
+        <p class="muted small">地图上的距离用 haversine 公式按真实经纬度算，单位公里。实验数据：<code>GA/</code> 的网页版与 Jupyter 版都用同一套 41 城实例。</p>
+
+        <h2 id="算法">二、遗传算法在做什么</h2>
+        <p>课件里的八个步骤，翻成人话就是：<b>定义适应度 → 随机造一批解 → 循环「选择 / 交叉 / 变异」 → 让好解的比例一代代变高</b>。</p>
+        <ol class="algosteps">
+          <li>定义适应度函数 <code>f(x)</code>，给定 <code>N</code>（种群规模）、<code>Pc</code>（交叉率）、<code>Pm</code>（变异率）、<code>T</code>（最大代数）。</li>
+          <li>随机产生 <code>N</code> 个个体，组成初始种群，<code>t = 1</code>。</li>
+          <li>计算每个个体的适应度。</li>
+          <li>如果满足终止条件（跑满 <code>T</code> 代 / 长期不再变好），取适应度最大的个体作为结果。</li>
+          <li>按选择概率复制 <code>N</code> 个染色体，得到 <code>S1</code>。</li>
+          <li>按 <code>Pc</code> 决定哪些染色体参加交叉，用新染色体替换，得到 <code>S2</code>。</li>
+          <li>按 <code>Pm</code> 决定变异，用新染色体替换，得到 <code>S3</code>。</li>
+          <li>用 <code>S3</code> 代替 <code>S</code>，<code>t = t + 1</code>，回到第 3 步。</li>
+        </ol>
+
+        <h3>要真正搞懂的几件事</h3>
+
+        <div class="tw">
+          <table>
+            <tr><th style="width:20%">环节</th><th>要点</th></tr>
+            <tr>
+              <td><b>编码</b></td>
+              <td>把「一条路线」表示成基因。路径表示（城市编号的排列）最直观；顺序编码、随机键编码、矩阵表示（邻接表示）各有代价。课件第 48–49 页逐一讲了，二进制编码对 TSP 没有意义。</td>
+            </tr>
+            <tr>
+              <td><b>适应度</b></td>
+              <td>课件第 45 页：<code>f(s) = 1 / Σd(cᵢ, cᵢ₊₁)</code>，路程越短、适应度越高；实现时也可以直接用「负的总里程」，只要保证<b>统一越大越好</b>。<b>负号写反是这一章最常见的错误。</b></td>
+            </tr>
+            <tr>
+              <td><b>选择</b></td>
+              <td>课件只讲了赌轮选择（按适应度比例）。要额外说明的是：轮盘赌遇到负适应度必须先整体平移成非负；适应度全平时会退化成均匀随机。</td>
+            </tr>
+            <tr>
+              <td><b>交叉</b></td>
+              <td>排列编码的坑：常规（单点）交叉会切出重复城市和缺失城市，产生<b>非法解</b>。所以要用 PMX（部分映射）、OX（顺序交叉）、CX（循环交叉）、位置交叉这类<b>保序交叉</b>——它们保证「合法进、合法出」。</td>
+            </tr>
+            <tr>
+              <td><b>变异</b></td>
+              <td>同样要保合法：反转变异（等价 2-opt 的一步，只改 2 条边，最有效）、移位变异、互换变异。互换会一次破坏 4 条边，效果通常明显更差。</td>
+            </tr>
+            <tr>
+              <td><b>精英保留</b></td>
+              <td>课件第 57 页留的问题：允不允许下一代比上一代差？把最好的几个个体原样保留到下一代，是「不允许最好解变差」的最简答法。设为 0 时，最优曲线会明显抖动。</td>
+            </tr>
+            <tr>
+              <td><b>跳出局部最小</b></td>
+              <td>课件第 58 页的三个手段：不处理 / 随机扰动（停滞若干代后换掉最差个体）/ 模拟退火接受准则。</td>
+            </tr>
+          </table>
+        </div>
+
+        <h2 id="任务">三、课堂任务</h2>
+
+        <h3>做什么</h3>
+        <ul class="checklist">
+          <li><input type="checkbox"><label>用 <b>Python 自己实现</b>一个遗传算法求解 TSP（<b>只用标准库</b>，不许调用现成的 GA/优化库）。</label></li>
+          <li><input type="checkbox"><label>实现课件讲过的<b>核心算子</b>：一种编码 + 赌轮选择 + 至少一种保序交叉（PMX / OX / CX / 位置交叉）+ 至少一种保合法变异（反转 / 移位 / 互换）。</label></li>
+          <li><input type="checkbox"><label>跑通 41 城实例，<b>赢过最近邻贪心基线 90 938 km</b>。</label></li>
+          <li><input type="checkbox"><label>做<b>控制变量实验</b>：固定随机种子，每次只改一个维度（<code>N</code> / <code>T</code> / <code>Pc</code> / <code>Pm</code> / 选择 / 交叉 / 变异 / 精英数 / 跳出局部最小），至少覆盖 <b>3 组策略对比 × 3 个种子</b>。</label></li>
+          <li><input type="checkbox"><label>把结果整理成报告（见下），有曲线、有表格、有自己的结论。</label></li>
+        </ul>
+
+        <div class="callout tip">
+          <div class="ic">🧪</div>
+          <div class="bd">
+            <span class="t">建议的加分方向（想拿高分就多做）</span>
+            <b>横向替换算子</b>：4 种编码 × 5 种交叉 × 4 种变异，挑其中几组做对比，说明哪种组合在 41 城上更好、为什么。<br>
+            <b>纵向调参</b>：画出「<code>Pm</code> 从 0 到 0.5」的收敛曲线，解释变异率太小（早熟）和太大（退化成随机搜索）分别会发生什么。<br>
+            <b>加一个课件之外的算子</b>：例如锦标赛选择或排名选择，自己实现、自己验证「合法进合法出」，再和轮盘赌对比。<br>
+            <b>写清探索过程</b>：哪些假设被实验推翻了、踩了哪些坑（非法解、负号、早熟），比一份干净的结论更能体现掌握程度。
+          </div>
+        </div>
+
+        <h3>老师的 playground（对照用）</h3>
+        <p>就是老师给你的 <code>GA/</code> 文件夹（含 <code>index.html</code>、<code>ga_tsp_lab.ipynb</code> 与 <code>python/</code>）。两种跑法，<b>算法和策略完全一样</b>，只是外壳不同：</p>
+        <div class="tw">
+          <table>
+            <tr><th style="width:22%">版本</th><th style="width:34%">怎么启动</th><th>适合干什么</th></tr>
+            <tr>
+              <td><b>网页版</b>（单页实验室）</td>
+              <td>双击 <code>index.html</code>；浏览器不允许打开本地文件时，在该目录执行 <code>python3 -m http.server 8788</code> 再访问 <code>http://127.0.0.1:8788/</code></td>
+              <td>左侧选策略和超参数，右侧「单步一代 / 连续运行 / 快进 50 代」。<b>每走一代都能看到：谁和谁配对、交叉切在哪、变异打中哪些位点、子代比父代好还是差。</b>快捷键：空格 = 运行/暂停，→ = 单步。</td>
+            </tr>
+            <tr>
+              <td><b>Jupyter 版</b></td>
+              <td>双击 <code>start_notebook.command</code>（首次会自动建 <code>.venv</code>），打开 <code>ga_tsp_lab.ipynb</code> 从上往下 Shift+Enter</td>
+              <td>改策略只要动一个 <code>CONFIG</code> 字典；<code>compare()</code> 一行做对照实验；最后一节教<b>自己写一个算子</b>——先用 300 组随机父代验证「合法进 → 合法出」，再交给引擎跑。</td>
+            </tr>
+          </table>
+        </div>
+
+        <p>playground 里可调的东西（<b>严格按课件实现，没有课件之外的策略</b>）：</p>
+        <div class="tw">
+          <table>
+            <tr><th style="width:26%">类别</th><th>可选</th></tr>
+            <tr><td>城市实例</td><td>8 城 / 10 城演示、12 城圆环（最优解已知，可用来验证算法）、中国 34 城、环球 41 城、6×6 网格 36 城</td></tr>
+            <tr><td>编码</td><td>路径表示、顺序编码、随机键编码、矩阵表示（邻接表示）</td></tr>
+            <tr><td>交叉</td><td>常规交叉（<b>反例</b>，会产生非法解）、PMX、OX、CX、位置交叉</td></tr>
+            <tr><td>变异</td><td>常规变异（<b>反例</b>）、反转变异、移位变异、互换变异</td></tr>
+            <tr><td>选择</td><td>赌轮选择法（课件只讲这一种，做成固定实现）</td></tr>
+            <tr><td>初始种群</td><td>随机产生（课件步 2 原话）、优化初始值（先用最近邻解，第 58 页）</td></tr>
+            <tr><td>跳出局部最小</td><td>不处理、随机扰动、模拟退火</td></tr>
+            <tr><td>精英保留</td><td>0–10 个，默认 2 个（可关掉，看种群怎么崩）</td></tr>
+            <tr><td>超参数</td><td><code>N</code>、<code>T</code>、<code>Pc</code>、<code>Pm</code>、随机种子</td></tr>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <div class="ic">⚠️</div>
+          <div class="bd">
+            <span class="t">playground 是「观察工具」，不是答案</span>
+            它内置了参考实现，你可以拿它的曲线和你的实现对照，但<b>作业要求的是你自己写的代码</b>。默认参数是 <code>N=60、T=2000、Pc=0.4、Pm=0.005</code>、精英保留 2 个；这套参数在 41 城上约跑出 <b>89 209 km</b>。把精英保留关掉，末代最优会崩到 26 万公里以上——这个对比本身就是一份很好的实验素材。
+          </div>
+        </div>
+
+        <h2 id="提交">四、提交格式</h2>
+
+        <div class="callout danger">
+          <div class="ic">📮</div>
+          <div class="bd">
+            <span class="t">邮件主题与压缩包必须同名</span>
+            <code>25050101-张三-ai工具使用/遗传算法实现TSP问题/后续其他作业</code><br>
+            <span class="muted small">学号-姓名-作业类别，中间用短横线连接；斜杠分段照抄，不要改符号、不要加空格。压缩包文件名与邮件主题完全一致。</span>
+          </div>
+        </div>
+
+        <div class="tw">
+          <table>
+            <tr><th style="width:26%">内容</th><th style="width:16%">是否必须</th><th>说明</th></tr>
+            <tr><td><b>课程报告（.docx）</b></td><td><b>必须</b></td><td>压缩包里至少要有它。报告内容为 docx，其余格式自由。</td></tr>
+            <tr><td>代码</td><td>可选</td><td>放进压缩包，或直接给 GitHub 仓库链接。</td></tr>
+            <tr><td>实验结果</td><td>可选</td><td>曲线图、结果 JSON/CSV、对比表格、录屏都行。</td></tr>
+          </table>
+        </div>
+
+        <h3>报告建议结构</h3>
+        <ol class="algosteps">
+          <li><b>问题与建模</b>：TSP 定义、规模（41 城、方案数量级）、你怎么设计基因和适应度函数。</li>
+          <li><b>算法实现</b>：编码、选择、交叉、变异、精英保留、终止条件，贴关键代码片段并解释为什么这么写。</li>
+          <li><b>实验设计</b>：固定种子、控制变量、每个配置跑几个种子取平均（说清跑了多少组）。</li>
+          <li><b>结果与分析</b>：收敛曲线 + 对比表格，回答「哪种策略更好、为什么」，附上最优路线里程。</li>
+          <li><b>探索过程与反思</b>：遇到的坑（非法解 / 负号 / 早熟 / 参数敏感）、被实验推翻的假设、下一步会怎么改进。</li>
+        </ol>
+
+        <h3>评分标准</h3>
+        <div class="callout good">
+          <div class="ic">🎯</div>
+          <div class="bd">
+            <span class="t">看的是「你自己的掌握程度和探索过程」，不是「用 AI 走一遍流程」</span>
+            机械地让 AI 生成一份能跑通的代码 + 一份套话报告，拿不到高分。<b>能体现你理解每一步为什么这么做、并且真的动手比较过不同策略和参数的结果，才是重点。</b>想拿高分：实验做细一点、图和数据给足一点、结论要有自己的判断。
+          </div>
+        </div>
+
+        <div class="pagefoot">
+          <p>建议顺序：先读本章第一节把题目和基线搞清楚 → 打开 playground 单步看几代 → 再自己动手写代码。</p>
+          <p>想复习第 1 章的内容，从 <a href="../c-agent.html">模型与 Agent</a> 开始。</p>
+        </div>
+
+      </article>
+      <nav id="pager"></nav>
+    </main>
+  </div>
+  <aside id="toc"></aside>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

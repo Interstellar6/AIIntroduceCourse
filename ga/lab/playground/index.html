@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遗传算法 · 互动实验室</title>
+<link rel="stylesheet" href="playground.css">
+<script>
+/* 嵌入模式：文档页用 <iframe src="…/index.html?problem=xxx&embed=1"> 内嵌时收掉页头。
+   在 head 里执行，避免先画完整页头再跳一下。 */
+if (/[?&]embed=1/.test(location.search)) document.documentElement.className = 'embed';
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">遗传算法 · 互动实验室<span>调参数，看曲线，自己得出结论</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tabbtn on" data-tab="ga" type="button">遗传算法</button>
+    <button class="tabbtn" data-tab="replay" type="button">回放我的实验</button>
+    <button class="tabbtn" data-tab="hyper" type="button">学习率 / 温度</button>
+    <button class="tabbtn" data-tab="about" type="button">怎么用</button>
+  </nav>
+  <div class="spacer"></div>
+  <a class="linkback" href="../index.html">← 回到 ga/lab</a>
+  <button class="iconbtn" id="themeBtn" type="button" title="切换明暗">◐ 明暗</button>
+</header>
+
+<main>
+
+  <!-- ================= ① 遗传算法（内置参考实现，用来玩参数） ================= -->
+  <section class="panel" id="panel-ga">
+
+    <div class="problemtabs" id="problemTabs"></div>
+
+    <div class="probcard" id="probCard"></div>
+    <div class="guide" id="guidePanel"></div>
+
+    <div class="layout">
+      <aside>
+        <div class="controls">
+          <div>
+            <div class="ctl-head"><label>参数预设</label></div>
+            <div class="presets" id="presets"></div>
+          </div>
+          <div class="ctl-hint" style="margin-top:4px">
+            这一页用的是<b>浏览器内置的参考实现</b>，目的是让你专心玩参数。
+            想看你自己的 Python 代码跑出来的结果，切到「回放我的实验」。
+          </div>
+        </div>
+        <div class="controls" id="controls" style="margin-top:12px"></div>
+      </aside>
+
+      <div class="stage">
+        <div class="viewwrap">
+          <canvas class="cv" id="view"></canvas>
+        </div>
+        <div class="livebox" id="liveNarration"></div>
+
+        <div class="runbar">
+          <button class="btn primary" id="btnRun" type="button">▶ 开始</button>
+          <button class="btn" id="btnStep" type="button">单步一代</button>
+          <button class="btn" id="btnFinish" type="button">跑到最大代数</button>
+          <button class="btn" id="btnReset" type="button">重置</button>
+          <button class="btn" id="btnSave" type="button">保存曲线对比</button>
+          <button class="btn" id="btnCsv" type="button">导出 CSV</button>
+          <div class="speedbox">
+            <span id="speedVal">12 代/秒</span>
+            <input type="range" id="speed" min="1" max="300" step="1" value="12">
+          </div>
+        </div>
+
+        <div class="readout" id="readout"></div>
+
+        <div class="savedbox">
+          <div class="head">
+            <b>对照曲线</b>
+            <span class="muted small">改一个参数 → 跑一次 → 保存；两条线叠在一起，差别就是那个参数造成的</span>
+            <button class="btn" id="btnClearSaved" type="button" style="margin-left:auto">清空</button>
+          </div>
+          <div class="chips" id="savedList"></div>
+        </div>
+
+        <div class="charts">
+          <div class="chartwrap">
+            <h3>适应度曲线</h3>
+            <p class="sub">实线 = 本次运行的种群最优；细虚线 = 种群平均。两条线之间的差距就是种群的分散程度。</p>
+            <canvas class="cv" id="fitnessChart"></canvas>
+          </div>
+          <div class="chartwrap">
+            <h3>种群多样性</h3>
+            <p class="sub">1 = 完全分散，0 = 所有个体长得一模一样。它掉到接近 0 之后，最优曲线基本不可能再涨。</p>
+            <canvas class="cv" id="diversityChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ② 回放我的实验（读 Python 导出的日志） ================= -->
+  <section class="panel" id="panel-replay" hidden>
+    <div class="layout">
+      <aside>
+        <div class="controls">
+          <div class="ctl-head"><label>数据源</label></div>
+          <div class="replay-src">
+            <button class="btn" id="btnReplayDemo" type="button">加载内置演示数据</button>
+            <button class="btn" id="btnReplayFile" type="button">选择本地 JSON 文件…</button>
+            <input type="file" id="replayFile" accept=".json,application/json" hidden>
+          </div>
+          <div class="ctl-hint">
+            在 <code>ga/lab/</code> 目录下跑一次 <code>uv run python run.py</code>，
+            它会写出 <code>results/last-run.json</code>；点「选择本地 JSON 文件」把它读进来。
+            跑 <code>run.py --sweep</code> 导出的对照实验，这里还会多出一张参数效果表。
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top:12px">
+          <div class="ctl-head"><label>运行记录</label></div>
+          <div class="runs" id="replayRuns"></div>
+          <div class="ctl-hint">
+            点一条，把它设成「主运行」——画布和时间轴跟着它走。
+            左边的勾选框决定哪些曲线叠在下面对比。
+          </div>
+        </div>
+
+        <div class="replay-status" id="replayStatus"></div>
+      </aside>
+
+      <div class="stage">
+        <div class="probcard" id="replayProbCard"></div>
+        <div class="viewwrap">
+          <canvas class="cv" id="replayView"></canvas>
+        </div>
+        <div class="livebox" id="replayNarration"></div>
+
+        <div class="runbar">
+          <button class="btn primary" id="btnReplayPlay" type="button">▶ 播放迭代过程</button>
+          <button class="btn" id="btnReplayPrev" type="button">← 上一帧</button>
+          <button class="btn" id="btnReplayNext" type="button">下一帧 →</button>
+          <button class="btn" id="btnReplayEnd" type="button">跳到末代</button>
+          <div class="speedbox">
+            <span id="replaySpeedVal">4 帧/秒</span>
+            <input type="range" id="replaySpeed" min="1" max="30" step="1" value="4">
+          </div>
+        </div>
+
+        <div class="runbar">
+          <span class="muted small" id="replaySnapLabel">快照 1 / 1</span>
+          <input type="range" class="scrub" id="replayRange" min="0" max="0" value="0">
+        </div>
+
+        <div class="readout" id="replayReadout"></div>
+
+        <div class="charts">
+          <div class="chartwrap">
+            <h3>最优适应度曲线</h3>
+            <p class="sub">勾选的每一条运行画一条线；竖直虚线标出当前播放到第几代。</p>
+            <canvas class="cv" id="replayFitnessChart"></canvas>
+          </div>
+          <div class="chartwrap">
+            <h3>种群多样性</h3>
+            <p class="sub">这是判断「早熟收敛」最直接的证据：它贴到 0 之后再想变好就很难了。</p>
+            <canvas class="cv" id="replayDiversityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="sweepbox" id="replaySweep" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ③ 学习率 / 温度 ================= -->
+  <section class="panel" id="panel-hyper" hidden>
+    <div id="hyperRoot"></div>
+  </section>
+
+  <!-- ================= ④ 怎么用 ================= -->
+  <section class="panel" id="panel-about" hidden>
+    <div class="doc">
+
+      <p>这一页用的是<b>浏览器内置的参考实现</b>：专心玩参数、看曲线。想看你自己的 Python 代码跑出来的结果，切到「回放我的实验」。</p>
+
+      <h2>四个标签页的分工</h2>
+      <table>
+        <tr><th>标签页</th><th>它是什么</th><th>什么时候用</th></tr>
+        <tr>
+          <td><b>遗传算法</b></td>
+          <td>浏览器里内置了一份 JS 参考实现，滑块一拖就重跑</td>
+          <td>想搞清楚「这个参数到底是干什么的」的时候</td>
+        </tr>
+        <tr>
+          <td><b>回放我的实验</b></td>
+          <td>读你自己的 Python 代码导出的日志，逐代回放</td>
+          <td>做完作业、想看看自己写的算法表现如何的时候</td>
+        </tr>
+        <tr>
+          <td><b>学习率 / 温度</b></td>
+          <td>另外两个超参数的对照实验（梯度下降、softmax 采样）</td>
+          <td>想理解「超参数」这个概念的通用性的时候</td>
+        </tr>
+        <tr>
+          <td><b>怎么用</b></td>
+          <td>就是你正在看的这一页</td>
+          <td>忘了操作方式的时候</td>
+        </tr>
+      </table>
+
+      <h2>三十秒上手</h2>
+      <ol>
+        <li>选一个问题（默认 <b>OneMax</b>，最适合第一次玩）。</li>
+        <li>点 <b>▶ 开始</b>：最优和平均往上走，多样性往下掉。</li>
+        <li>点 <b>保存曲线对比</b> 把这一条钉住。</li>
+        <li>只改 <b>一个</b>参数（比如把变异率拉到 0），点 <b>重置</b>再跑一次。</li>
+        <li>两条曲线叠在同一张图上——差别就是这个参数造成的。</li>
+      </ol>
+
+      <p class="muted small">唯一的实验纪律：一次只改一个参数，随机种子不要动——否则你什么结论都得不出来。</p>
+
+      <h2>键盘快捷键</h2>
+      <p><span class="kbd">空格</span> 开始 / 暂停　　<span class="kbd">→</span> 单步一代
+        （只在「遗传算法」页生效）</p>
+
+      <h2>四个问题分别在考什么</h2>
+      <table>
+        <tr><th>模块</th><th>编码</th><th>目标</th><th>适合观察</th></tr>
+        <tr><td><b>① OneMax</b></td><td>二进制（100 位）</td><td>一排 100 个开关全拨到 1，每对一个得 1 分</td><td>第一次玩。它一定能解出来，所以适合专心看曲线形状和多样性</td></tr>
+        <tr><td><b>② 露营打包</b></td><td>二进制（20 位）</td><td>20 件装备各有名字、重量、体积、价值分；背包<b>同时</b>限重 12 kg、限体积 35 L，让总价值分最大。动态规划最优 103 分</td><td>「约束」是什么、惩罚项怎么工作。看那 4 件太占地方的装备怎么被淘汰</td></tr>
+        <tr><td><b>③ 环球旅行</b></td><td>排列（41 城）</td><td>世界地图上 41 个国家的城市，找最短的环球闭合路线。最近邻贪心 ≈ 90938 公里</td><td>排列编码。会发现变异方式的选择比参数数值更重要</td></tr>
+        <tr><td><b>④ 函数极值</b></td><td>实数（1 维）</td><td>f(x) = x·sin(10πx) + 2 在 [−1, 2] 上的最大值 ≈ 3.850274</td><td>早熟收敛。它有一堆局部山峰，参数不对就会卡在其中一个</td></tr>
+      </table>
+
+      <h2>怎么看那两张图</h2>
+      <ol>
+        <li><b>最优曲线和平均曲线之间的差距</b> = 种群的分散程度；差距收窄说明正在收敛。</li>
+        <li><b>曲线二十来代就平了，但值不高</b> = 早熟收敛。去看多样性图，它一定已经接近 0 了。</li>
+        <li><b>多样性掉到 0 附近之后，最优曲线基本不可能再涨。</b>因为没有新的基因组合可以试了。</li>
+      </ol>
+
+      <h2>参数速查</h2>
+      <table>
+        <tr><th>参数</th><th>调小</th><th>调大</th><th>经验起点</th></tr>
+        <tr><td>种群规模</td><td>跑得快，容易早熟</td><td>多样性保持更久，每代更贵</td><td>60–200</td></tr>
+        <tr><td>最大代数</td><td>可能还没收敛就停了</td><td>白烧算力（后期基本不动）</td><td>100–500</td></tr>
+        <tr><td>交叉率</td><td>新个体几乎只靠变异</td><td>好组合容易被拆散</td><td>0.6–0.95</td></tr>
+        <tr><td>变异率</td><td>多样性耗尽，陷入早熟</td><td>变成随机搜索，好解留不住</td><td>二进制 1/L；实数 0.2–0.4；排列 0.02–0.05</td></tr>
+        <tr><td>精英保留</td><td>最优个体可能被毁掉，曲线抖动</td><td>压制探索，种群过早同质</td><td>1–5</td></tr>
+        <tr><td>锦标赛规模 k</td><td>选择压力小，收敛慢</td><td>强者通吃，早熟</td><td>2–4</td></tr>
+      </table>
+
+      <h2>接下来（作业 2.8）</h2>
+      <p>调完参数，去做 <a href="../../5-homework.html">2.8 作业</a>：把 <code>homework/</code> 下
+        11 个 <code># TODO</code> 自己写一遍——那是 <b>Python</b>，不是 JavaScript。
+        写完用 <code>uv run python homework/tests/run.py</code> 自测，再回到本页回放。</p>
+      <p class="muted small">理论部分在 <a href="../../1-origin.html">2.1 从生物进化到搜索算法</a>、
+        <a href="../../2-anatomy.html">2.2 五个部件</a>、
+        <a href="../../3-engineering.html">2.3 它凭什么有效</a>。</p>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="js/charts.js"></script>
+<script src="js/worldmap.js"></script>
+<script src="js/render.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/ga-core.js"></script>
+<script src="js/guides.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/hyperlab.js"></script>
+<script src="js/app.js"></script>
+<script src="js/replay.js"></script>
+</body>
+</html>

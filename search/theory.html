@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-os="mac">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图搜索 · 原理与扩展 · 人工智能导论</title>
+<link rel="stylesheet" href="../assets/docs.css">
+<style>
+/* ============ 控件通用 ============ */
+.gs{margin:14px 0 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);overflow:hidden}
+.gs-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg-3)}
+.gs-bar .lbl{font-size:12px;color:var(--ink-3)}
+.gs-btn{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink-2)}
+.gs-btn:hover{border-color:var(--blue-line);color:var(--ink)}
+.gs-btn.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.gs-btn.sm{padding:3px 8px;font-size:12px}
+.gs-btn:disabled{opacity:.45;cursor:default}
+.gs-sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+select.gs-btn{padding:5px 6px}
+.gs-main{display:flex;gap:12px;padding:11px}
+.gs-stage{flex:1;min-width:0}
+.gs-stage canvas{display:block;width:100%;border-radius:8px;cursor:crosshair;touch-action:none;background:var(--bg)}
+.gs-side{flex:0 0 214px;min-width:0}
+@media screen and (max-width:860px){
+  .gs-main{flex-direction:column}
+  .gs-side{flex:1 1 auto;display:flex;gap:8px;align-items:flex-start}
+  .gs-side>*{flex:1}
+}
+.gs-stat{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px;font-size:12px}
+.gs-stat b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.gs-stat span{color:var(--ink-3)}
+.gs-tb{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden;margin-bottom:8px}
+.gs-tb h4{margin:0;padding:5px 8px;font-size:11px;color:var(--ink-3);background:var(--bg-3);border-bottom:1px solid var(--line);font-weight:600;display:flex;justify-content:space-between}
+.gs-tb h4 em{font-style:normal;color:var(--ink-4);font-weight:500}
+.gs-tb table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.gs-tb td{padding:2px 7px;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+.gs-tb tr:last-child td{border-bottom:0}
+.gs-tb td.k{color:var(--ink-4)}
+.gs-tb .empty{padding:7px;color:var(--ink-4);text-align:center;font-size:11px}
+.gs-tb tr.hit td{background:var(--blue-soft);color:var(--blue-d);font-weight:700}
+.gs-run{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);background:var(--bg-3)}
+.gs-run .sp{flex:1}
+.gs-run input[type=range]{width:92px;accent-color:var(--blue)}
+.gs-hint{font-size:11.5px;color:var(--ink-4)}
+.gs-log{padding:7px 10px;font-size:12.5px;line-height:1.65;border-top:1px solid var(--line);background:var(--bg);color:var(--ink-2);min-height:2.4em}
+.gs-log b{color:var(--ink)}
+.gs-log .op{color:var(--blue-d);font-weight:700}
+.gs-log.bad{color:var(--bad)}
+.gs-cmp{border-top:1px solid var(--line);background:var(--bg);padding:8px 10px}
+.gs-cmp table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.gs-cmp th{color:var(--ink-4);font-weight:600;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+.gs-cmp td{padding:3px 6px;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+.gs-cmp tr:last-child td{border-bottom:0}
+.gs-cmp tr.best td{color:var(--good);font-weight:700}
+.gs-cmp td.n{text-align:right}
+
+/* ============ 对比条 ============ */
+.cmp{padding:10px 12px}
+.cmp-row{display:grid;grid-template-columns:64px 1fr 132px;align-items:center;gap:8px;margin:4px 0;font-size:12px}
+.cmp-row .nm{color:var(--ink-2);font-weight:600}
+.cmp-bar{height:14px;border-radius:4px;background:var(--bg-3);overflow:hidden}
+.cmp-bar i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .3s}
+.cmp-row.win .cmp-bar i{background:var(--good)}
+.cmp-row .vl{color:var(--ink-3);font-variant-numeric:tabular-nums;text-align:right}
+.cmp-row .vl b{color:var(--ink)}
+
+/* ============ 八数码 ============ */
+.pz{display:flex;gap:16px;padding:12px;align-items:flex-start;flex-wrap:wrap}
+.pz-board{display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:5px}
+.pz-board div{display:flex;align-items:center;justify-content:center;border-radius:8px;
+  background:var(--bg-3);border:1px solid var(--line);font-size:20px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;transition:transform .18s, background .18s}
+.pz-board div.b{background:transparent;border-color:transparent}
+.pz-board div.mv{background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue-d)}
+.pz-info{flex:1;min-width:210px;font-size:12.5px}
+.pz-info table{width:100%;border-collapse:collapse;margin:6px 0}
+.pz-info td{padding:4px 6px;border-bottom:1px solid var(--line-2)}
+.pz-info td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* ============ 与或图 / 博弈树 ============ */
+.ao{padding:10px 12px}
+.ao svg,.gt svg{display:block;width:100%;height:auto}
+.ao .nd circle{fill:var(--bg-2);stroke:var(--line);stroke-width:1.6}
+.ao .nd text{fill:var(--ink-3);font-size:13px;font-weight:700;text-anchor:middle}
+.ao .nd.sol circle{fill:var(--good-bg);stroke:var(--good-line)}
+.ao .nd.sol text{fill:var(--good)}
+.ao .nd.no circle{fill:var(--bad-bg);stroke:var(--bad-line)}
+.ao .nd.no text{fill:var(--bad)}
+.ao .nd.cur circle{stroke:var(--blue);stroke-width:3}
+.ao .eg{stroke:var(--line);stroke-width:1.6;fill:none}
+.ao .eg.sol{stroke:var(--good);stroke-width:2.6}
+.ao .cost{fill:var(--ink-4);font-size:11px;font-family:var(--mono);text-anchor:middle}
+.gt .nd circle{fill:var(--bg-2);stroke:var(--line);stroke-width:1.6}
+.gt .nd text{fill:var(--ink-3);font-size:13px;font-weight:700;text-anchor:middle}
+.gt .nd.cur circle{stroke:var(--blue);stroke-width:3}
+.gt .nd.done circle{fill:var(--blue-soft);stroke:var(--blue-line)}
+.gt .nd.done text{fill:var(--blue-d)}
+.gt .eg{stroke:var(--line);stroke-width:1.6;fill:none}
+.gt .eg.pruned{stroke:var(--ink-4);stroke-dasharray:5 5;opacity:.5}
+.gt .lf{fill:var(--ink-4);font-size:12px;font-weight:600;text-anchor:middle}
+.gt .lf.pruned{opacity:.35;text-decoration:line-through}
+.gt .ab{fill:var(--ink-4);font-size:10px;font-family:var(--mono);text-anchor:middle}
+.solo{display:block!important;max-width:860px!important;margin:0 auto!important;padding:0 24px}
+.solo-hd{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:12px 0 10px;background:var(--bg);border-bottom:1px solid var(--line);
+  font-size:13px;margin-bottom:22px}
+.solo-hd .sp{flex:1}
+.solo-hd a{color:var(--ink-3)}
+.solo-hd a:hover{color:var(--ink)}
+#main{padding:0}
+article{max-width:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div id="shell" class="solo">
+  <header class="solo-hd">
+    <a href="index.html">← 可视化器</a>
+    <span class="sp"></span>
+    <a href="../index.html">手册首页</a>
+  </header>
+  <div>
+    <main id="main">
+      <article>
+
+        <div style="margin-bottom:10px">
+          <span class="pill">图搜索 · 原理与扩展</span>
+        </div>
+
+        <h1>图搜索 · 原理与扩展</h1>
+        <p class="lede">这一页讲原理：状态空间、Open / Closed 表、启发式与 A*、与或图、α-β 剪枝。<b>可交互的搜索台在单独的页面</b>。</p>
+
+        <!-- ================= 一 ================= -->
+        <h2>一、把问题变成一张图</h2>
+        <p>把问题拆成「状态」和「动作」，连起来就是<b>状态空间图</b>。搜索就是从起点出发，在这张图上找一条到目标的路径。</p>
+
+        <div class="tw">
+          <table>
+            <tr><th style="width:15%">术语</th><th style="width:35%">定义</th><th>走迷宫时是什么</th></tr>
+            <tr><td><b>状态</b></td><td>问题在某一时刻的完整描述</td><td>站在哪个格子</td></tr>
+            <tr><td><b>算符 / 动作</b></td><td>从一个状态变到另一个状态的操作</td><td>上、下、左、右走一格</td></tr>
+            <tr><td><b>状态空间图</b></td><td>节点是状态、边是算符的图</td><td>整张迷宫连通图</td></tr>
+            <tr><td><b>路径代价</b></td><td>路径上所有边代价之和</td><td>平地 1、泥地 5，加起来</td></tr>
+            <tr><td><b>解</b></td><td>从初始状态到目标状态的一条路径</td><td>那条走通的路线</td></tr>
+          </table>
+        </div>
+
+        <figure class="fig">
+          <svg viewBox="0 0 900 250" role="img" aria-label="左：基本状态图，边没有权值；右：加权状态图，每条边标了代价，最短路不再是边数最少的那条">
+            <defs>
+              <marker id="gs1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" class="ahm"/>
+              </marker>
+            </defs>
+            <text class="t-b" x="40" y="26">基本状态图（边无权）</text>
+            <path class="ln-g" d="M70,80 L180,60" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M70,80 L180,160" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M180,60 L300,110" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M180,160 L300,110" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M300,110 L400,110" marker-end="url(#gs1a)"/>
+            <circle class="b-g" cx="70" cy="80" r="20"/><text class="t-m" x="70" y="85" text-anchor="middle">S</text>
+            <circle class="b" cx="180" cy="60" r="20"/><text class="t-m" x="180" y="65" text-anchor="middle">A</text>
+            <circle class="b" cx="180" cy="160" r="20"/><text class="t-m" x="180" y="165" text-anchor="middle">B</text>
+            <circle class="b" cx="300" cy="110" r="20"/><text class="t-m" x="300" y="115" text-anchor="middle">C</text>
+            <circle class="b-r" cx="400" cy="110" r="20"/><text class="t-m" x="400" y="115" text-anchor="middle">G</text>
+            <text class="t-s" x="40" y="214">边数最少 = 代价最小，BFS 够用</text>
+
+            <path class="ln-d" d="M470,40 V210"/>
+
+            <text class="t-b" x="510" y="26">加权状态图（边有权）</text>
+            <path class="ln-g" d="M540,80 L650,60" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M540,80 L650,160" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M650,60 L770,110" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M650,160 L770,110" marker-end="url(#gs1a)"/>
+            <path class="ln-g" d="M770,110 L860,110" marker-end="url(#gs1a)"/>
+            <circle class="b-g" cx="540" cy="80" r="20"/><text class="t-m" x="540" y="85" text-anchor="middle">S</text>
+            <circle class="b" cx="650" cy="60" r="20"/><text class="t-m" x="650" y="65" text-anchor="middle">A</text>
+            <circle class="b" cx="650" cy="160" r="20"/><text class="t-m" x="650" y="165" text-anchor="middle">B</text>
+            <circle class="b" cx="770" cy="110" r="20"/><text class="t-m" x="770" y="115" text-anchor="middle">C</text>
+            <circle class="b-r" cx="860" cy="110" r="20"/><text class="t-m" x="860" y="115" text-anchor="middle">G</text>
+            <text class="t-w" x="580" y="52">1</text><text class="t-w" x="580" y="140">6</text>
+            <text class="t-w" x="720" y="70">2</text><text class="t-w" x="720" y="158">1</text>
+            <text class="t-w" x="812" y="100">3</text>
+            <text class="t-s" x="510" y="214">S→A→C→G = 6，S→B→C→G = 10：要按代价，不能按步数</text>
+          </svg>
+          <figcaption>同一张图，加上边权就成了两个问题：<b>步数最少</b>（BFS）和<b>代价最小</b>（UCS / A*）。加权图里两者经常不一致。</figcaption>
+        </figure>
+
+        <!-- ================= 二 ================= -->
+        <h2>二、Open 表与 Closed 表</h2>
+        <p>所有图搜索共用同一套骨架，<b>唯一的差别是 Open 表怎么排序</b>：</p>
+        <div class="codeblock">
+          <pre data-lang="text"><code>Open   ← {起点}                  <span class="c"># 待扩展</span>
+Closed ← {}                      <span class="c"># 已扩展</span>
+while Open 非空:
+    n ← 按某种规则从 Open 里取一个   <span class="c"># ← 算法的全部区别在这里</span>
+    if n 是目标: 回溯 parent 得到解
+    把 n 从 Open 移到 Closed
+    for m in n 的邻居:
+        if m 已在 Closed: 跳过        <span class="c"># 防止绕圈</span>
+        if m 不在 Open: 记 parent[m]=n，插入 Open
+        elif 新路径更短: 更新 parent 和 g，重新插入</code></pre>
+        </div>
+
+        <div class="labcta">
+          <div class="bd">
+            <b>▶ 打开可视化器</b>
+            <span>随机生成地图，五种算法一步步跑，可上一步/下一步回放，两表一图同步变。</span>
+          </div>
+          <a class="btn" href="index.html">打开可视化器 →</a>
+        </div>
+
+
+        <!-- ================= 三 ================= -->
+        <h2>三、启发式搜索与 A*</h2>
+        <p><b>f(n) = g(n) + h(n)</b>：g 是已经花掉的代价，h 是对「还剩多远」的估计。三种搜索只是看法不同：</p>
+        <div class="tw">
+          <table>
+            <tr><th style="width:16%">算法</th><th style="width:22%">排序键</th><th>后果</th></tr>
+            <tr><td><b>UCS</b></td><td>g</td><td>只看已花代价，一定最优，但会朝所有方向平摊着扩</td></tr>
+            <tr><td><b>贪心</b></td><td>h</td><td>只朝目标方向冲，很快，但不保证最优</td></tr>
+            <tr><td><b>A*</b></td><td>g + h</td><td>两头都算；<b>h 可采纳时保证最优</b></td></tr>
+          </table>
+        </div>
+        <p><b>可采纳</b>的意思是：h 从不高估真实剩余代价。八数码里两个经典 h：</p>
+        <ul>
+          <li><b>h1 = 错位的棋子数</b>——可采纳，但很弱。</li>
+          <li><b>h2 = 所有棋子的曼哈顿距离之和</b>——也可采纳，而且 <b>h2 ≥ h1</b>，搜索时展开的节点明显更少。</li>
+        </ul>
+
+        <div class="gs">
+          <div class="gs-bar">
+            <span class="lbl">八数码</span>
+            <button class="gs-btn on" id="pz-solve">A* 求解</button>
+            <button class="gs-btn" id="pz-shuffle">换一题</button>
+            <span class="gs-sep"></span>
+            <span class="lbl">h 用</span>
+            <select class="gs-btn" id="pz-h">
+              <option value="h2">h2 曼哈顿（强）</option>
+              <option value="h1">h1 错位数（弱）</option>
+            </select>
+          </div>
+          <div class="pz">
+            <div class="pz-board" id="pz-board"></div>
+            <div class="pz-info">
+              <table>
+                <tr><td>当前 h1 ／ h2</td><td id="pz-hh">—</td></tr>
+                <tr><td>展开节点</td><td id="pz-exp">—</td></tr>
+                <tr><td>Open 峰值</td><td id="pz-open">—</td></tr>
+                <tr><td>解的长度</td><td id="pz-len">—</td></tr>
+              </table>
+              <div class="gs-hint" id="pz-msg">点「A* 求解」，然后看同一个 h 换成弱的会多展开多少。</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="small muted">在可视化器里把算法切到 <b>A*</b>、h 换成「<b>曼哈顿 × 5</b>」再跑一遍：它不再保证最优，会为了「看起来更近」而绕远路。</p>
+
+        <!-- ================= 四 ================= -->
+        <h2>四、与或图及其求解</h2>
+        <p>有些问题不能拆成「一条路」，而要拆成「几个子问题」：</p>
+        <div class="tw">
+          <table>
+            <tr><th style="width:16%">节点</th><th style="width:32%">何时可解</th><th>代价</th></tr>
+            <tr><td><b>或节点</b></td><td>任一子节点可解即可</td><td>取<b>最小</b>的那条（选一个）</td></tr>
+            <tr><td><b>与节点</b></td><td><b>所有</b>子节点都可解才行</td><td>全部<b>相加</b>（都要做）</td></tr>
+          </table>
+        </div>
+        <p>求解就是<b>从叶子往上标</b>：叶子给代价，或节点取 min，与节点求和，标不出来的就是不可解。标完把用到的边连起来，就是<b>解图</b>。</p>
+
+        <div class="gs">
+          <div class="gs-bar">
+            <span class="lbl">与或图</span>
+            <button class="gs-btn on" id="ao-run">求解</button>
+            <button class="gs-btn" id="ao-step">逐步</button>
+            <button class="gs-btn" id="ao-reset">重置</button>
+            <span class="gs-hint">叶子下方是它的代价，I 是<b>不可解</b>的</span>
+          </div>
+          <div class="ao"><div id="ao-svg"></div></div>
+          <div class="gs-log" id="ao-log">点「求解」：从下往上标可解性与代价。</div>
+        </div>
+
+        <!-- ================= 五 ================= -->
+        <h2>五、博弈树与 α-β 剪枝</h2>
+        <p>轮到 <b>MAX</b> 走就取子节点的最大值，轮到 <b>MIN</b> 就取最小值，一路倒推到根，就是 <b>minimax</b>。</p>
+        <p><b>α</b> = MAX 已经能保证的下界，<b>β</b> = MIN 已经能保证的上界。一旦 <b>α ≥ β</b>，剩下的分支<b>不用再看</b>——结果不可能变。</p>
+
+        <div class="gs">
+          <div class="gs-bar">
+            <span class="lbl">博弈树</span>
+            <button class="gs-btn on" id="gt-step">下一步</button>
+            <button class="gs-btn" id="gt-all">直接跑完</button>
+            <button class="gs-btn" id="gt-reset">重置</button>
+            <span class="gs-hint">□ = MAX 层，○ = MIN 层，虚线 = 被剪掉的分支</span>
+          </div>
+          <div class="gt"><div id="gt-svg"></div></div>
+          <div class="gs-log" id="gt-log">点「下一步」：先一路向下找叶子，再逐层回传 α / β。</div>
+        </div>
+
+        <p class="small muted">被剪掉的叶子从头到尾都没被访问过——剪枝不改变结果，只是省掉了不必看的部分。深度越大、排序越好，省得越多。</p>
+
+      </article>
+    </main>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 八数码 ================= */
+  (function () {
+    var GOAL = '123456780';
+    var cur = GOAL, hMode = 'h2', anim = null;
+    var boardEl = document.getElementById('pz-board');
+
+    function blank(s) { return s.indexOf('0'); }
+    function h1(s) { var n = 0; for (var i = 0; i < 9; i++) if (s[i] !== '0' && s[i] !== GOAL[i]) n++; return n; }
+    function h2(s) {
+      var n = 0;
+      for (var i = 0; i < 9; i++) {
+        var c = s[i]; if (c === '0') continue;
+        var g = GOAL.indexOf(c);
+        n += Math.abs(i % 3 - g % 3) + Math.abs(((i / 3) | 0) - ((g / 3) | 0));
+      }
+      return n;
+    }
+    function hv(s) { return hMode === 'h1' ? h1(s) : h2(s); }
+
+    function nexts(s) {
+      var b = blank(s), x = b % 3, y = (b / 3) | 0, out = [];
+      function sw(i) { var a = s.split(''); a[b] = a[i]; a[i] = '0'; out.push(a.join('')); }
+      if (x > 0) sw(b - 1);
+      if (x < 2) sw(b + 1);
+      if (y > 0) sw(b - 3);
+      if (y < 3) sw(b + 3);
+      return out;
+    }
+
+    function render(moved) {
+      var html = '';
+      for (var i = 0; i < 9; i++) {
+        var c = cur[i];
+        if (c === '0') html += '<div class="b"></div>';
+        else html += '<div' + (moved === i ? ' class="mv"' : '') + '>' + c + '</div>';
+      }
+      boardEl.innerHTML = html;
+      document.getElementById('pz-hh').textContent = h1(cur) + ' ／ ' + h2(cur);
+    }
+
+    function shuffle() {
+      if (anim) { clearInterval(anim); anim = null; }
+      /* 从目标态随机走 40 步，并确保离目标够远（h2 ≥ 9），否则 h1/h2 的差别看不出来 */
+      var s = GOAL, guard = 0;
+      do {
+        s = GOAL;
+        for (var k = 0; k < 40; k++) {
+          var m = nexts(s);
+          s = m[(Math.random() * m.length) | 0];
+        }
+        guard++;
+      } while (h2(s) < 9 && guard < 60);
+      cur = s;
+      ['pz-exp', 'pz-open', 'pz-len'].forEach(function (id) { document.getElementById(id).textContent = '—'; });
+      document.getElementById('pz-msg').textContent = '点「A* 求解」。';
+      render();
+    }
+
+    function Heap() { this.a = []; }
+    Heap.prototype.push = function (x) {
+      var a = this.a; a.push(x); var i = a.length - 1;
+      while (i > 0) { var p = (i - 1) >> 1; if (a[p].f <= a[i].f) break; var t = a[p]; a[p] = a[i]; a[i] = t; i = p; }
+    };
+    Heap.prototype.pop = function () {
+      var a = this.a, top = a[0], last = a.pop();
+      if (a.length) {
+        a[0] = last; var i = 0;
+        for (;;) {
+          var l = 2 * i + 1, r = l + 1, m = i;
+          if (l < a.length && a[l].f < a[m].f) m = l;
+          if (r < a.length && a[r].f < a[m].f) m = r;
+          if (m === i) break;
+          var t = a[m]; a[m] = a[i]; a[i] = t; i = m;
+        }
+      }
+      return top;
+    };
+    Heap.prototype.size = function () { return this.a.length; };
+
+    function solve() {
+      if (anim) { clearInterval(anim); anim = null; }
+      var msg = document.getElementById('pz-msg');
+      var open = new Heap(), best = {}, parent = {};
+      best[cur] = 0; parent[cur] = null;
+      open.push({ s: cur, g: 0, f: hv(cur) });
+      var expanded = 0, peak = 1, goalState = null, cap = 30000;
+
+      while (open.size() && expanded < cap) {
+        var node = open.pop();
+        if (node.g > best[node.s]) continue;
+        expanded++;
+        if (node.s === GOAL) { goalState = node.s; break; }
+        var ms = nexts(node.s);
+        for (var i = 0; i < ms.length; i++) {
+          var m = ms[i], ng = node.g + 1;
+          if (best[m] === undefined || ng < best[m]) {
+            best[m] = ng; parent[m] = node.s;
+            open.push({ s: m, g: ng, f: ng + hv(m) });
+          }
+        }
+        if (open.size() > peak) peak = open.size();
+      }
+
+      document.getElementById('pz-exp').textContent = expanded;
+      document.getElementById('pz-open').textContent = peak;
+
+      if (!goalState) { msg.textContent = '没解出来（超过 ' + cap + ' 次展开）。换一题试试。'; return; }
+
+      var path = [], c = goalState;
+      while (c !== null) { path.push(c); c = parent[c]; }
+      path.reverse();
+      document.getElementById('pz-len').textContent = path.length - 1;
+
+      var i2 = 1;
+      anim = setInterval(function () {
+        if (i2 >= path.length) {
+          clearInterval(anim); anim = null;
+          msg.textContent = '解出来了：' + (path.length - 1) + ' 步，展开 ' + expanded + ' 个节点。把 h 换成 h1 再跑一次，展开数会明显变大。';
+          return;
+        }
+        var prev = path[i2 - 1], s2 = path[i2];
+        var bi = blank(s2), pi = blank(prev);
+        cur = s2;
+        render(bi === pi ? -1 : pi);
+        i2++;
+      }, 260);
+    }
+
+    document.getElementById('pz-solve').onclick = solve;
+    document.getElementById('pz-shuffle').onclick = shuffle;
+    document.getElementById('pz-h').onchange = function (e) {
+      hMode = e.target.value;
+      document.getElementById('pz-msg').textContent = 'h 换成 ' + (hMode === 'h1' ? 'h1（弱）' : 'h2（强）') + '，再点求解对比展开数。';
+    };
+
+    shuffle();
+  })();
+
+  /* ================= 与或图 ================= */
+  (function () {
+    var N = {
+      A: { x: 450, y: 50, kind: 'or', kids: ['B', 'C'] },
+      B: { x: 250, y: 150, kind: 'and', kids: ['D', 'E'] },
+      C: { x: 650, y: 150, kind: 'or', kids: ['F', 'G'] },
+      D: { x: 165, y: 255, kind: 'leaf', cost: 3 },
+      E: { x: 340, y: 255, kind: 'leaf', cost: 5 },
+      F: { x: 560, y: 255, kind: 'and', kids: ['H', 'I'] },
+      G: { x: 765, y: 255, kind: 'leaf', cost: 4 },
+      H: { x: 500, y: 350, kind: 'leaf', cost: 2 },
+      I: { x: 630, y: 350, kind: 'dead' }
+    };
+    var order = [], cost = {}, solvable = {}, solEdge = {};
+
+    function post(id) {
+      var n = N[id];
+      if (n.kids) n.kids.forEach(post);
+      order.push(id);
+    }
+    post('A');
+
+    function evalNode(id) {
+      var n = N[id];
+      if (n.kind === 'leaf') { cost[id] = n.cost; solvable[id] = true; return; }
+      if (n.kind === 'dead') { solvable[id] = false; cost[id] = Infinity; return; }
+      if (n.kind === 'or') {
+        var bv = Infinity, bk = null;
+        n.kids.forEach(function (k) {
+          if (solvable[k] && cost[k] < bv) { bv = cost[k]; bk = k; }
+        });
+        solvable[id] = bk !== null; cost[id] = bv;
+        if (bk) solEdge[id] = bk;
+      } else {
+        var sum = 0, ok = true;
+        n.kids.forEach(function (k) { if (!solvable[k]) ok = false; else sum += cost[k]; });
+        solvable[id] = ok; cost[id] = ok ? sum : Infinity;
+        if (ok) n.kids.forEach(function (k) { solEdge[id + '-' + k] = 1; });
+      }
+    }
+
+    var svgHost = document.getElementById('ao-svg');
+    function svgEl(tag, attrs) {
+      var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    function build() {
+      var s = svgEl('svg', { viewBox: '0 0 900 400', role: 'img' });
+      Object.keys(N).forEach(function (id) {
+        var n = N[id];
+        if (!n.kids) return;
+        n.kids.forEach(function (k) {
+          var c = N[k];
+          var g = svgEl('g', { id: 'eg-' + id + '-' + k, 'class': 'eg' });
+          var p = svgEl('path', { d: 'M' + n.x + ',' + (n.y + 20) + ' L' + c.x + ',' + (c.y - 20), 'class': 'eg' });
+          p.setAttribute('class', 'eg');
+          g.appendChild(p);
+          s.appendChild(g);
+        });
+      });
+      Object.keys(N).forEach(function (id) {
+        var n = N[id];
+        var g = svgEl('g', { id: 'nd-' + id, 'class': 'nd' });
+        g.appendChild(svgEl('circle', { cx: n.x, cy: n.y, r: 20 }));
+        var t = svgEl('text', { x: n.x, y: n.y + 5 }); t.textContent = id; g.appendChild(t);
+        s.appendChild(g);
+        var lb = svgEl('text', { x: n.x, y: n.y + 40, 'class': 'cost', id: 'lb-' + id });
+        if (n.kind === 'leaf') lb.textContent = '代价 ' + n.cost;
+        else if (n.kind === 'dead') lb.textContent = '不可解';
+        else lb.textContent = n.kind === 'and' ? '与' : '或';
+        s.appendChild(lb);
+      });
+      svgHost.innerHTML = '';
+      svgHost.appendChild(s);
+    }
+
+    function clear() {
+      Object.keys(N).forEach(function (id) {
+        var g = document.getElementById('nd-' + id);
+        g.setAttribute('class', 'nd' + ' ' + (id === '__none' ? '' : ''));
+        g.className.baseVal = 'nd';
+        var lb = document.getElementById('lb-' + id);
+        var n = N[id];
+        lb.textContent = n.kind === 'leaf' ? '代价 ' + n.cost : n.kind === 'dead' ? '不可解' : (n.kind === 'and' ? '与' : '或');
+      });
+      order.forEach(function (id) {
+        var n = N[id];
+        if (!n.kids) return;
+        n.kids.forEach(function (k) {
+          var e = document.getElementById('eg-' + id + '-' + k);
+          if (e) e.querySelector('path').setAttribute('class', 'eg');
+        });
+      });
+      cost = {}; solvable = {}; solEdge = {};
+    }
+
+    function reveal(id) {
+      evalNode(id);
+      var g = document.getElementById('nd-' + id);
+      g.className.baseVal = 'nd ' + (solvable[id] ? 'sol' : 'no');
+      var lb = document.getElementById('lb-' + id);
+      var kind = N[id].kind === 'and' ? '与' : N[id].kind === 'or' ? '或' : '';
+      lb.textContent = !solvable[id] ? '不可解'
+        : N[id].kind === 'leaf' ? '代价 ' + N[id].cost
+        : kind + ' · 可解 ' + cost[id];
+    }
+
+    /* 解图只画「根实际采用的那一条」：或节点只连被选中的子节点，与节点全部连上 */
+    function drawSolution() {
+      (function walk(id) {
+        var n = N[id];
+        if (!n.kids || !solvable[id]) return;
+        if (n.kind === 'or') {
+          var k = solEdge[id];
+          if (!k) return;
+          var e = document.getElementById('eg-' + id + '-' + k);
+          if (e) e.querySelector('path').setAttribute('class', 'eg sol');
+          walk(k);
+        } else {
+          n.kids.forEach(function (c) {
+            var e2 = document.getElementById('eg-' + id + '-' + c);
+            if (e2) e2.querySelector('path').setAttribute('class', 'eg sol');
+            walk(c);
+          });
+        }
+      })('A');
+    }
+
+    var i = 0, t = null;
+    function reset() {
+      if (t) { clearInterval(t); t = null; }
+      i = 0; clear();
+      document.getElementById('ao-log').textContent = '点「求解」：从下往上标可解性与代价。';
+    }
+    function one() {
+      if (i >= order.length) return false;
+      reveal(order[i]);
+      document.getElementById('ao-log').innerHTML =
+        '标 <b>' + order[i] + '</b>：' + (solvable[order[i]] ? '可解，代价 ' + cost[order[i]] : '不可解');
+      i++;
+      if (i >= order.length) drawSolution();
+      return i < order.length;
+    }
+    document.getElementById('ao-run').onclick = function () {
+      reset();
+      t = setInterval(function () {
+        if (!one()) {
+          clearInterval(t); t = null;
+          document.getElementById('ao-log').innerHTML =
+            '根 <b>A</b> 可解，总代价 <b>' + cost.A + '</b>，解图是 <b>A → C → G</b>。' +
+            'B 其实也可解（8），但比 C（4）贵，所以没被选；F 因为与节点 I 不可解而整体失败。';
+        }
+      }, 420);
+    };
+    document.getElementById('ao-step').onclick = function () {
+      if (t) { clearInterval(t); t = null; }
+      one();
+    };
+    document.getElementById('ao-reset').onclick = reset;
+
+    build();
+  })();
+
+  /* ================= 博弈树 α-β ================= */
+  (function () {
+    var VALS = [3, 12, 8, 2, 4, 6, 14, 5];
+    var tree = {
+      id: 'A', lv: 0, x: 450, y: 46, kids: [
+        { id: 'B', lv: 1, x: 250, y: 148, kids: [
+          { id: 'D', lv: 2, x: 155, y: 250, kids: [
+            { id: 'd1', lv: 3, v: VALS[0] }, { id: 'd2', lv: 3, v: VALS[1] } ] },
+          { id: 'E', lv: 2, x: 355, y: 250, kids: [
+            { id: 'e1', lv: 3, v: VALS[2] }, { id: 'e2', lv: 3, v: VALS[3] } ] }
+        ] },
+        { id: 'C', lv: 1, x: 650, y: 148, kids: [
+          { id: 'F', lv: 2, x: 555, y: 250, kids: [
+            { id: 'f1', lv: 3, v: VALS[4] }, { id: 'f2', lv: 3, v: VALS[5] } ] },
+          { id: 'G', lv: 2, x: 755, y: 250, kids: [
+            { id: 'g1', lv: 3, v: VALS[6] }, { id: 'g2', lv: 3, v: VALS[7] } ] }
+        ] }
+      ]
+    };
+
+    var events = [], pruned = {};
+    function walk(n, a, b) {
+      events.push({ t: 'down', id: n.id });
+      if (!n.kids) return n.v;
+      var isMax = n.lv % 2 === 0, best = isMax ? -Infinity : Infinity;
+      for (var i = 0; i < n.kids.length; i++) {
+        var k = n.kids[i];
+        var v = walk(k, a, b);
+        if (isMax) { if (v > best) best = v; if (best > a) a = best; }
+        else { if (v < best) best = v; if (best < b) b = best; }
+        n.val = best;
+        events.push({ t: 'up', id: n.id, v: best, a: a, b: b });
+        if (a >= b) {
+          for (var j = i + 1; j < n.kids.length; j++) {
+            (function mark(o) { pruned[o.id] = 1; (o.kids || []).forEach(mark); })(n.kids[j]);
+          }
+          events.push({ t: 'cut', id: n.id });
+          break;
+        }
+      }
+      return best;
+    }
+    walk(tree, -Infinity, Infinity);
+    events.push({ t: 'done' });
+
+    /* 叶子没写坐标：按父节点位置自动布一层 */
+    (function layout(n) {
+      (n.kids || []).forEach(function (k, i) {
+        if (k.x === undefined) {
+          var span = n.kids.length === 2 ? 46 : 40;
+          k.x = n.x + (i === 0 ? -span : span);
+          k.y = n.y + 84;
+        }
+        layout(k);
+      });
+    })(tree);
+
+    var host = document.getElementById('gt-svg');
+    function E(tag, at) {
+      var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (var k in at) e.setAttribute(k, at[k]);
+      return e;
+    }
+    function build() {
+      var s = E('svg', { viewBox: '0 0 900 400', role: 'img' });
+      (function edges(n) {
+        (n.kids || []).forEach(function (k) {
+          var p = E('path', { d: 'M' + n.x + ',' + (n.y + 18) + ' L' + k.x + ',' + (k.y - 18), 'class': 'eg', id: 'e-' + k.id });
+          s.appendChild(p); edges(k);
+        });
+      })(tree);
+      (function nodes(n) {
+        var g = E('g', { id: 'n-' + n.id, 'class': 'nd' });
+        g.appendChild(E('circle', { cx: n.x, cy: n.y, r: n.kids ? 18 : 13 }));
+        if (n.kids) { var t = E('text', { x: n.x, y: n.y + 4.5 }); t.textContent = n.id; g.appendChild(t); }
+        s.appendChild(g);
+        if (!n.kids) {
+          var v = E('text', { x: n.x, y: n.y + 33, 'class': 'lf', id: 'v-' + n.id });
+          v.textContent = n.v; s.appendChild(v);
+        } else {
+          var ab = E('text', { x: n.x, y: n.y - 27, 'class': 'ab', id: 'ab-' + n.id });
+          ab.textContent = ''; s.appendChild(ab);
+          var vv = E('text', { x: n.x + 30, y: n.y + 5, 'class': 'ab', id: 'vv-' + n.id });
+          vv.textContent = ''; s.appendChild(vv);
+        }
+        (n.kids || []).forEach(nodes);
+      })(tree);
+      host.innerHTML = ''; host.appendChild(s);
+    }
+
+    var ei = 0;
+    function reset() {
+      ei = 0;
+      Object.keys(pruned).forEach(function (id) {
+        var g = document.getElementById('n-' + id); if (g) g.className.baseVal = 'nd';
+        var e = document.getElementById('e-' + id); if (e) e.setAttribute('class', 'eg');
+        var v = document.getElementById('v-' + id); if (v) v.setAttribute('class', 'lf');
+      });
+      ['A', 'B', 'C', 'D', 'E', 'F', 'G'].forEach(function (id) {
+        var g = document.getElementById('n-' + id); if (g) g.className.baseVal = 'nd';
+        var ab = document.getElementById('ab-' + id); if (ab) ab.textContent = '';
+        var vv = document.getElementById('vv-' + id); if (vv) vv.textContent = '';
+      });
+      document.getElementById('gt-log').textContent = '点「下一步」：先一路向下找叶子，再逐层回传 α / β。';
+    }
+
+    function step() {
+      if (ei >= events.length) return false;
+      var ev = events[ei++];
+      var log = document.getElementById('gt-log');
+      if (ev.t === 'down') {
+        var g = document.getElementById('n-' + ev.id);
+        if (g) g.className.baseVal = 'nd cur';
+      } else if (ev.t === 'up') {
+        var vv = document.getElementById('vv-' + ev.id);
+        if (vv) vv.textContent = ev.v;
+        var ab = document.getElementById('ab-' + ev.id);
+        if (ab) ab.textContent = 'α' + (ev.a === -Infinity ? '-∞' : ev.a) + ' β' + (ev.b === Infinity ? '+∞' : ev.b);
+        var gg = document.getElementById('n-' + ev.id);
+        if (gg) gg.className.baseVal = 'nd done';
+        log.innerHTML = '<b>' + ev.id + '</b> 回传 <b>' + ev.v + '</b>　（α ' +
+          (ev.a === -Infinity ? '-∞' : ev.a) + '，β ' + (ev.b === Infinity ? '+∞' : ev.b) + '）';
+      } else if (ev.t === 'cut') {
+        Object.keys(pruned).forEach(function (id) {
+          var e = document.getElementById('e-' + id); if (e) e.setAttribute('class', 'eg pruned');
+          var v = document.getElementById('v-' + id); if (v) v.setAttribute('class', 'lf pruned');
+          var g2 = document.getElementById('n-' + id); if (g2) g2.className.baseVal = 'nd';
+        });
+        log.innerHTML = '<b>α ≥ β</b>，在 <b>' + ev.id + '</b> 处剪枝：虚线分支不用再看。';
+      } else {
+        log.innerHTML = '根节点 <b>A = ' + tree.val + '</b>。剪掉的分支从未被访问，结果和完整 minimax 一模一样。';
+      }
+      return ei < events.length;
+    }
+
+    document.getElementById('gt-step').onclick = step;
+    document.getElementById('gt-all').onclick = function () { while (step()) {} };
+    document.getElementById('gt-reset').onclick = reset;
+    build();
+  })();
+
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[project]
+name = "ga-lab"
+version = "1.0.0"
+description = "人工智能导论 · 第 2 章 遗传算法：动手实验室 + 学生作业骨架"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Interstellar6/AIIntroduceCourse"
+
+# 这个项目刻意「零依赖」：遗传算法只用标准库就够了。
+# 零依赖的好处是你不用等 pip 装东西，也不会因为某个包升级而跑不起来。
+# 用 uv 只是为了让环境干净、可复现（.venv + uv.lock）。
+[dependency-groups]
+dev = []
+
+[tool.uv]
+# 我们不是一个要发布的库，只是一堆脚本 + 一个学生作业目录。
+# 关掉打包，uv 就不会尝试构建 / 安装这个项目本身。
+package = false

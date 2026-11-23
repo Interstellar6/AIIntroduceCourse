@@ -1,0 +1,24 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.python-version
+
+# ---- uv ----
+# 想要完全可复现的环境就保留 uv.lock（默认保留）；
+# .venv 是本机产物，不要提交。
+.uv-cache/
+
+# ---- 实验产物 ----
+# 每次跑 run.py 都会重新生成，不用提交。
+# 但 demo-log.js 是个例外：前端「加载演示数据」按钮读的就是它。
+results/*.json
+results/*.js
+!results/demo-log.js
+
+# ---- 编辑器 / 系统 ----
+.DS_Store
+.idea/
+.vscode/
+*.swp

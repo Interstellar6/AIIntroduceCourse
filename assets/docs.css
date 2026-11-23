@@ -107,8 +107,32 @@ body.has-toc #shell{grid-template-columns:var(--sidebar-w) minmax(0,1fr) var(--t
 #sidebar .brand b{display:block;font-size:15.5px;color:var(--ink);letter-spacing:-.01em}
 #sidebar .brand span{font-size:12.5px;color:var(--ink-3)}
 #sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar .grp{margin:16px 10px 6px;font-size:11.5px;font-weight:800;letter-spacing:.1em;
-              text-transform:uppercase;color:var(--ink-4)}
+/* 分组标题本身就是折叠按钮 */
+#sidebar .grp{
+  display:flex;align-items:center;gap:6px;margin:16px 6px 6px;padding:4px 4px;
+  font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-4);cursor:pointer;border-radius:7px;user-select:none;
+}
+#sidebar .grp:hover{background:var(--bg-3);color:var(--ink-3)}
+#sidebar .grp:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#sidebar .grp .caret{
+  flex:none;width:10px;font-size:10px;line-height:1;color:var(--ink-3);
+  transition:transform .15s;transform-origin:center;
+}
+#sidebar .grp:hover .caret{color:var(--blue-d)}
+#sidebar .grp.collapsed .caret{transform:rotate(-90deg)}
+#sidebar .gitems{display:flex;flex-direction:column;gap:2px}
+#sidebar .gitems[hidden]{display:none}
+
+/* 折叠 / 展开全部 */
+#sidebar .navtop{
+  display:flex;gap:6px;justify-content:flex-end;padding:0 8px 8px;
+}
+#sidebar .navtoggle{
+  font:600 11px/1 var(--font);color:var(--ink-4);background:none;border:0;
+  padding:5px 7px;border-radius:6px;cursor:pointer;
+}
+#sidebar .navtoggle:hover{background:var(--bg-3);color:var(--blue-d)}
 #sidebar a{
   display:flex;align-items:center;gap:9px;
   padding:7px 10px;border-radius:8px;font-size:14.5px;font-weight:600;color:var(--ink-2);
@@ -116,10 +140,13 @@ body.has-toc #shell{grid-template-columns:var(--sidebar-w) minmax(0,1fr) var(--t
 #sidebar a:hover{background:var(--bg-3);text-decoration:none;color:var(--ink)}
 #sidebar a.on{background:var(--blue-soft);color:var(--blue-d)}
 #sidebar a .num{
-  flex:none;width:20px;height:20px;border-radius:6px;background:var(--bg-3);color:var(--ink-3);
-  font-family:var(--mono);font-size:11.5px;display:flex;align-items:center;justify-content:center;
+  /* 编号最长是 1.10（4 个字符），30px 宽刚好放得下，而且所有条目左边界对齐 */
+  flex:none;width:30px;height:20px;border-radius:6px;background:var(--bg-3);color:var(--ink-3);
+  font-family:var(--mono);font-size:11px;display:flex;align-items:center;justify-content:center;
 }
+#sidebar a .num.empty{background:none}
 #sidebar a.on .num{background:var(--blue);color:#fff}
+#sidebar a.on .num.empty{background:none}
 
 /* ---------------- 正文 ---------------- */
 
@@ -290,6 +317,35 @@ html[data-os="win"] .only-mac{display:none !important}
 .card .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-d);display:block;margin-bottom:6px}
 .card.accent{background:var(--blue-soft);border-color:var(--blue-line)}
 
+/* ---------------- 「打开实验室」联动按钮 ---------------- */
+
+/* 文档站讲完情景和解析思路之后，用它把学生送去 playground。
+   href 带上 ?problem=xxx，进去就自动切到对应问题。 */
+.labcta{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  border:1px solid var(--blue-line);background:var(--blue-soft);
+  border-radius:var(--radius);padding:14px 16px;margin:22px 0;
+}
+.labcta .bd{flex:1;min-width:190px}
+.labcta .bd b{display:block;font-size:15.5px;color:var(--ink);margin-bottom:3px}
+.labcta .bd span{font-size:13.5px;color:var(--ink-2);line-height:1.65}
+.labcta a.btn{
+  flex:none;display:inline-block;background:var(--blue);color:#fff;
+  font:700 14px/1 var(--font);padding:12px 18px;border-radius:9px;white-space:nowrap;
+}
+.labcta a.btn:hover{background:var(--blue-d);color:#fff;text-decoration:none}
+@media(max-width:720px){
+  .labcta{align-items:stretch}
+  .labcta a.btn{text-align:center;padding:13px 18px}
+}
+
+/* 文档站里「做完实验回到文档」的小提示条 */
+.backdoc{
+  font-size:13.5px;color:var(--ink-3);background:var(--bg-2);
+  border:1px dashed var(--line);border-radius:10px;padding:9px 13px;margin:0 0 18px;
+}
+.backdoc b{color:var(--ink-2)}
+
 /* ---------------- 上下页 ---------------- */
 
 #pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:56px 0 0}
@@ -310,8 +366,18 @@ html[data-os="win"] .only-mac{display:none !important}
   max-height:calc(100vh - var(--topbar-h));overflow-y:auto;
   padding:34px 22px 40px 8px;font-size:13.5px;
 }
-#toc .h{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--ink-4);margin-bottom:10px}
+#toc .h{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-4);margin-bottom:10px;
+}
+#toc .tocbtn{
+  font:600 10.5px/1 var(--font);letter-spacing:0;text-transform:none;
+  color:var(--ink-4);background:none;border:0;padding:3px 6px;border-radius:5px;cursor:pointer;
+  white-space:nowrap;
+}
+#toc .tocbtn:hover{background:var(--bg-3);color:var(--blue-d)}
+#toc.compact a.lv3{display:none}
 #toc a{display:block;padding:4px 0 4px 11px;color:var(--ink-3);border-left:2px solid var(--line)}
 #toc a:hover{color:var(--ink);text-decoration:none}
 #toc a.on{color:var(--blue-d);border-left-color:var(--blue);font-weight:700}
@@ -357,6 +423,42 @@ html[data-os="win"] .only-mac{display:none !important}
 .fig .dot{fill:var(--blue)}
 
 @media print{.fig{overflow:visible}.fig svg{min-width:0}}
+
+/* ---------------- 重点大图（.fig.hero） ----------------
+
+   普通插图的 viewBox 是 900 宽，正文栏只有 760，所以会被缩到 0.84 倍 ——
+   里面 14px 的字实际只有 12px。重点插图改用 viewBox 宽 760：和正文栏
+   1:1 呈现，字有多大就显示多大。
+
+   配套四个大字 class（.fig 作用域内，和 .t / .t-h 那套不冲突）：
+     .k1  标题        30px
+     .k2  框内主文字   21px
+     .k3  说明文字     17px
+     .k4  更小的注释   14px
+   配合 .k-mid 居中、.k-end 右对齐。 */
+
+.fig .k1{fill:var(--ink);font-size:30px;font-weight:800;letter-spacing:-.01em}
+.fig .k2{fill:var(--ink);font-size:21px;font-weight:700}
+.fig .k3{fill:var(--ink-2);font-size:17px;font-weight:500}
+.fig .k4{fill:var(--ink-3);font-size:14px;font-weight:500}
+.fig .k1g{fill:var(--good);font-size:30px;font-weight:800}
+.fig .k2g{fill:var(--good);font-size:21px;font-weight:800}
+.fig .k2r{fill:var(--bad);font-size:21px;font-weight:800}
+.fig .k3g{fill:var(--good);font-size:17px;font-weight:700}
+.fig .k3r{fill:var(--bad);font-size:17px;font-weight:700}
+.fig .k3w{fill:var(--warn);font-size:17px;font-weight:700}
+.fig .k-mid{text-anchor:middle}
+.fig .k-end{text-anchor:end}
+.fig .k-mono{font-family:var(--mono)}
+/* 重点插图加一个框，看起来像「特写面板」而不是正文里的小配图 */
+.fig.hero{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--bg-2);padding:12px 12px 4px;
+}
+.fig.hero figcaption{padding:0 4px 8px;text-align:left}
+.fig.hero svg{min-width:0}
+@media(min-width:720px){.fig.hero svg{min-width:640px}}
+@media print{.fig.hero{overflow:visible;background:none}}
 
 /* ---------------- 表情包插图 ---------------- */
 
@@ -509,3 +611,59 @@ body.nav-open{overflow:hidden}
   #topbar .crumb{display:none}   /* 极窄屏把面包屑让出去，保住 OS 开关 */
   .os-switch button{padding:10px 8px}
 }
+
+/* ============================================================
+   内嵌实验室：文档页里直接跑 playground（iframe，嵌入模式）
+   ============================================================ */
+.embedlab{
+  margin:20px 0 24px; border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; background:var(--bg-2);
+}
+.embedlab .hd{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:8px 12px; background:var(--bg-3); border-bottom:1px solid var(--line);
+  font-size:13px; color:var(--ink-2);
+}
+.embedlab .hd b{color:var(--ink); font-weight:700}
+.embedlab .hd .sp{flex:1}
+.embedlab .hd a{color:var(--blue-d); font-weight:600; white-space:nowrap; text-decoration:none}
+.embedlab .hd a:hover{text-decoration:underline}
+.embedlab iframe{
+  display:block; width:100%; height:840px; border:0; background:var(--bg);
+}
+.embedlab .ft{
+  padding:7px 12px; border-top:1px solid var(--line); background:var(--bg-3);
+  font-size:12px; color:var(--ink-3);
+}
+@media screen and (max-width:900px){
+  .embedlab iframe{height:1180px}
+}
+
+/* 打印时内嵌实验室没有意义（iframe 只会印出当前视口），换成一行提示 */
+@media print{
+  .embedlab iframe{display:none}
+  .embedlab .hd::after{content:"（互动实验室需在浏览器里打开：ga/lab/playground/index.html）";font-weight:500;color:var(--ink-3)}
+}
+
+/* 题解式「算法」步骤：编号醒目，一条一步 */
+ol.algosteps{counter-reset:alg; list-style:none; padding-left:0; margin:14px 0}
+ol.algosteps li{
+  counter-increment:alg; position:relative; padding:7px 0 7px 34px;
+  border-bottom:1px solid var(--line-2); line-height:1.75;
+}
+ol.algosteps li:last-child{border-bottom:0}
+ol.algosteps li::before{
+  content:counter(alg); position:absolute; left:0; top:8px;
+  width:22px; height:22px; border-radius:50%; background:var(--blue-soft);
+  color:var(--blue-d); border:1px solid var(--blue-line);
+  font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* 侧栏「切换到另一章」入口 */
+#sidebar .grp.chswitch{
+  margin-top:14px; border-top:1px solid var(--line); padding-top:12px;
+  color:var(--blue-d);
+}
+#sidebar .grp.chswitch .gt{color:var(--blue-d); font-weight:700}
+#sidebar .grp.chswitch .caret{color:var(--blue-d)}
