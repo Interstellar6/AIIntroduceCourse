@@ -133,6 +133,11 @@ article{max-width:none}
 
         <!-- ================= 一 ================= -->
         <h2>一、把问题变成一张图</h2>
+        <div class="callout tip" style="margin:0 0 16px">
+          <div class="ic">🗺️</div>
+          <div class="bd"><span class="t">场景</span>外卖骑手从商家送到小区。把每个路口当成一个<b>状态</b>、每条路当成一个<b>动作</b>、距离当成<b>代价</b>，连起来就是一张图——于是「怎么走」变成了「在图上找一条路径」。八数码也一样：一个盘面是一个状态，挪一次空格是一个动作。</div>
+        </div>
+
         <p>把问题拆成「状态」和「动作」，连起来就是<b>状态空间图</b>。搜索就是从起点出发，在这张图上找一条到目标的路径。</p>
 
         <div class="tw">
@@ -189,6 +194,11 @@ article{max-width:none}
 
         <!-- ================= 二 ================= -->
         <h2>二、Open 表与 Closed 表</h2>
+        <div class="callout tip" style="margin:0 0 16px">
+          <div class="ic">🎫</div>
+          <div class="bd"><span class="t">场景</span>你在陌生城市找地铁换乘：手里一张「<b>还没试过的站</b>」清单，去过一个就在旁边打勾。Open 就是那张待试清单，Closed 是打了勾的。所有搜索算法都在维护这两张表，唯一的区别是<b>待试清单按什么顺序往外拿</b>。</div>
+        </div>
+
         <p>所有图搜索共用同一套骨架，<b>唯一的差别是 Open 表怎么排序</b>：</p>
         <div class="codeblock">
           <pre data-lang="text"><code>Open   ← {起点}                  <span class="c"># 待扩展</span>
@@ -214,6 +224,11 @@ while Open 非空:
 
         <!-- ================= 三 ================= -->
         <h2>三、启发式搜索与 A*</h2>
+        <div class="callout tip" style="margin:0 0 16px">
+          <div class="ic">🧭</div>
+          <div class="bd"><span class="t">场景</span>导航软件规划「家 → 机场」。如果只看已经开过的里程，它会朝四面八方平摊着搜；再加上一个「<b>到机场还有多远</b>」的估计，就会优先往机场方向找。这个估计就是 h——打车软件的 ETA 是同一件事。</div>
+        </div>
+
         <p><b>f(n) = g(n) + h(n)</b>：g 是已经花掉的代价，h 是对「还剩多远」的估计。三种搜索只是看法不同：</p>
         <div class="tw">
           <table>
@@ -259,6 +274,11 @@ while Open 非空:
 
         <!-- ================= 四 ================= -->
         <h2>四、与或图及其求解</h2>
+        <div class="callout tip" style="margin:0 0 16px">
+          <div class="ic">🎪</div>
+          <div class="bd"><span class="t">场景</span>筹办一场晚会：场地 <b>AND</b> 音响 <b>AND</b> 节目，三样都齐了才算办成（与节点）；而场地本身有好几条路——学校礼堂 <b>OR</b> 外面酒店，成一条就行（或节点）。这种「有的必须全做、有的任选其一」的问题，就得用与或图来拆。</div>
+        </div>
+
         <p>有些问题不能拆成「一条路」，而要拆成「几个子问题」：</p>
         <div class="tw">
           <table>
@@ -283,6 +303,11 @@ while Open 非空:
 
         <!-- ================= 五 ================= -->
         <h2>五、博弈树与 α-β 剪枝</h2>
+        <div class="callout tip" style="margin:0 0 16px">
+          <div class="ic">♟️</div>
+          <div class="bd"><span class="t">场景</span>下五子棋时你会想：「我走这步，对手可能怎么应，我再怎么走。」这就是在脑子里长一棵博弈树。算到某条分支时如果发现对手已经有必胜应对，这条分支就不用再往下算了——这就是剪枝。</div>
+        </div>
+
         <p>轮到 <b>MAX</b> 走就取子节点的最大值，轮到 <b>MIN</b> 就取最小值，一路倒推到根，就是 <b>minimax</b>。</p>
         <p><b>α</b> = MAX 已经能保证的下界，<b>β</b> = MIN 已经能保证的上界。一旦 <b>α ≥ β</b>，剩下的分支<b>不用再看</b>——结果不可能变。</p>
 
