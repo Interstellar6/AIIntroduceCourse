@@ -15,7 +15,7 @@
 > 想离线看也行：把整个仓库下载下来，双击 `index.html` 就能用——**所有页面都不依赖网络、不加载任何外部资源**。
 
 **第 2 章的动手实验室**（单独一个纯静态页面，双击就能跑）：
-<https://interstellar6.github.io/AIIntroduceCourse/ga/lab/playground/>
+<https://interstellar6.github.io/AIIntroduceCourse/ch2-ga/lab/playground/>
 
 ---
 
@@ -23,12 +23,14 @@
 
 | 部分 | 讲什么 |
 |---|---|
-| **开始** | [这套材料怎么用](index.html) · [先说说 vibe coding](c-vibe.html) |
-| **第 1 章 · 原理**（第 1 节课） | [模型与 Agent](c-agent.html) · [怎么跟 Agent 说话](c-prompt.html) · [会话与上下文](c-session.html) · [三种经典范式](c-paradigms.html) · [Agent 循环](c-loop.html) · [Harness](c-harness.html) · [怎么用 Skill](c-skills.html) · [工具地图](c-tools.html) |
-| **第 1 章 · 动手**（第 2–3 节课） | 买 API → 装 Node → 装 DeepSeek Harness / Claude Code / Codex / cc-switch |
-| **第 2 章**（第 4–5 节课） | [遗传算法求解 TSP · 课堂任务](ga/index.html)：题目与基线 · 八个步骤与五个部件 · 老师的 playground 怎么用 · 提交格式与评分标准 |
-| **其他** | [想用别的模型](relay.html) · [练习任务](tasks.html) |
-| **帮助** | [排错 · 术语 · 命令速查](help.html) |
+| **开始** | [这套材料怎么用](index.html) · [先说说 vibe coding](ch1-llm/c-vibe.html) |
+| **第 1 章 · 原理**（第 1 节课） | [模型与 Agent](ch1-llm/c-agent.html) · [怎么跟 Agent 说话](ch1-llm/c-prompt.html) · [会话与上下文](ch1-llm/c-session.html) · [三种经典范式](ch1-llm/c-paradigms.html) · [Agent 循环](ch1-llm/c-loop.html) · [Harness](ch1-llm/c-harness.html) · [怎么用 Skill](ch1-llm/c-skills.html) · [工具地图](ch1-llm/c-tools.html) |
+| **第 1 章 · 动手**（第 2–3 节课） | [买 API](ch1-llm/api.html) → [装 Node](ch1-llm/node.html) → 装 DeepSeek Harness / Claude Code / Codex / cc-switch |
+| **第 2 章**（第 4–5 节课） | [遗传算法求解 TSP · 课堂任务](ch2-ga/index.html)：题目与基线 · 八个步骤与五个部件 · playground 怎么用 · 提交格式与评分标准 |
+| **第 3 章** | [图搜索 · 原理与扩展](ch3-search/theory.html) · [搜索可视化器](ch3-search/index.html)：六种路径算法 + Prim / Kruskal |
+| **第 4 章**（实验 3） | [知识表达与推理 · 医疗诊断](ch4-kr/index.html) · [贝叶斯网络 / 决策树 playground](ch4-kr/playground.html) |
+| **其他** | [想用别的模型](misc/relay.html) · [练习任务](misc/tasks.html) |
+| **帮助** | [排错 · 术语 · 命令速查](misc/help.html) |
 
 第 1 章里每个工具都有 **macOS / Windows 两套命令**，页面右上角可以一键切换，不用自己猜哪条命令该改。
 第 2 章只用 `python3`，两个系统上是同一份命令，所以不用切。
@@ -42,7 +44,7 @@
 
 老师的对照实验室是单独一份代码（网页版 + Jupyter 版，单步运行、可换策略、可调超参数），
 用来观察「每代谁和谁配对、交叉切在哪、变异打中哪些位点」，**不是作业答案**。
-作业要求、提交格式（邮件主题与压缩包同名）和评分标准见 [第 2 章](ga/index.html)。
+作业要求、提交格式（邮件主题与压缩包同名）和评分标准见 [第 2 章](ch2-ga/index.html)。
 
 ### 交什么
 
@@ -61,7 +63,7 @@
 
 标题写 `作业 · 你的姓名`，正文按 [任务页](tasks.html) 里的模板填。
 
-第 2 章的作业走**邮件 + 压缩包**（同名主题），不交 Issue——见 [第 2 章](ga/index.html)。
+第 2 章的作业走**邮件 + 压缩包**（同名主题），不交 Issue——见 [第 2 章](ch2-ga/index.html)。
 
 ---
 
@@ -69,12 +71,17 @@
 
 ```
 .
-├── index.html … help.html         文档站（第 1 章 18 页 + 第 2 章 1 页）
-├── ga/lab/                        ★ 第 2 章的动手仓库（独立可用）
-│   ├── playground/                可视化前端（纯静态，零依赖）
-│   ├── homework/                  学生作业：11 个 TODO + 自动测试
-│   ├── solutions/                 参考答案
-│   └── run.py                     跑实验并把结果导出成可视化日志
+├── index.html                     手册首页
+├── ch1-llm/                       第 1 章：大模型与智能体（15 页）
+├── ch2-ga/                        第 2 章：遗传算法
+│   └── lab/                       ★ 动手仓库（独立可用）
+│       ├── playground/            可视化前端（纯静态，零依赖）
+│       ├── homework/              学生作业：11 个 TODO + 自动测试
+│       ├── solutions/             参考答案
+│       └── run.py                 跑实验并把结果导出成可视化日志
+├── ch3-search/                    第 3 章：图搜索（原理页 + 可视化器）
+├── ch4-kr/                        第 4 章：知识表达（实验说明 + playground）
+├── misc/                          帮助、其他模型、练习任务
 ├── assets/                        文档站样式与脚本
 ├── slides/                        课堂用的幻灯片（第 1 章早期版本，带讲稿备注）
 ├── 参考资料/                       事实核查材料（带逐条来源链接与「未核实」标注）

@@ -16,7 +16,7 @@
       <article>
 
         <h1>人工智能导论 · 这套材料怎么用</h1>
-        <p class="lede">这套材料分两章。<b>第 1 章</b>教你把大模型用起来——从「模型和 Agent 差在哪」讲到亲手把工具装好、接上模型；<b>第 2 章</b>不调别人的模型了，你自己从零写一个会进化的算法（遗传算法）。另外附了一个独立的<b>图搜索可视化器</b>，可随机生成地图、五种算法一步步回放。</p>
+        <p class="lede">这套材料分四章。<b>第 1 章</b>教你把大模型用起来；<b>第 2 章</b>不调模型了，你自己从零写一个会进化的算法（遗传算法）；<b>第 3 章</b>回到经典 AI 的搜索，配一个能随机生成地图的可视化器；<b>第 4 章</b>是实验三——知识表达，用贝叶斯网络或决策树做医疗诊断。</p>
 
         <div class="callout tip">
           <div class="ic">💡</div>
@@ -26,8 +26,8 @@
           </div>
         </div>
 
-        <h2>两章分别在干什么</h2>
-        <p>左边目录已经按顺序分好了，<b>从上往下看就是推荐路线</b>。两章互相独立：第 1 章讲「怎么用别人训练好的模型」，第 2 章讲「一个算法内部怎么进化」。</p>
+        <h2>四章分别在干什么</h2>
+        <p>左边目录已经按顺序分好了，<b>从上往下看就是推荐路线</b>。四章各自独立：第 1 章讲「怎么用别人训练好的模型」，第 2 章讲「一个算法内部怎么进化」，第 3 章讲「怎么在状态图上搜出一条路」，第 4 章讲「知识怎么写下来、又怎么推出结论」。</p>
 
         <div class="callout tip" style="margin:0 0 16px">
           <div class="ic">🎬</div>
@@ -49,15 +49,20 @@
             <p>不用梯度、不用求导，只靠「选择 + 交叉 + 变异」把答案一代代养出来。<b>课堂任务：自己写一个遗传算法求解旅行商问题（TSP）</b>，并用老师给的 playground 对照着调超参数、换选择 / 交叉 / 变异 / 初始化等策略，看不同条件下的迭代效果。</p>
             <p><a href="ch2-ga/index.html">看第 2 章的课堂任务与提交要求 →</a></p>
           </div>
+          <div class="card accent">
+            <span class="k">第 3 章 · 图搜索与问题求解</span>
+            <h3>搜索算法：先弹谁</h3>
+            <p>状态空间图、Open 表与 Closed 表、BFS / DFS / UCS / Dijkstra / 贪心 / A*、Prim 与 Kruskal、与或图、博弈树与 α-β 剪枝。配一个可交互的搜索可视化器：随机生成地图、逐步回放、随时回退。</p>
+            <p><a href="ch3-search/theory.html">看原理 →</a> ｜ <a href="ch3-search/index.html">打开可视化器 →</a></p>
+          </div>
+          <div class="card accent">
+            <span class="k">第 4 章 · 知识表达与推理（实验三）</span>
+            <h3>医疗诊断：贝叶斯网络 或 决策树</h3>
+            <p>同一批病例，两种知识表示二选一：用概率图算后验，或用一棵树走出一条可读的 IF-THEN 规则。playground 里两条路线都能点着看。</p>
+            <p><a href="ch4-kr/index.html">看实验要求 →</a> ｜ <a href="ch4-kr/playground.html">打开 playground →</a></p>
+          </div>
         </div>
 
-        <div class="callout tip" style="margin:16px 0 0">
-          <div class="ic">🧭</div>
-          <div class="bd"><span class="t">另外送一个独立工具：图搜索可视化器</span>
-            跟上面两章无关，单独一份。随机生成地图，DFS / BFS / UCS / 贪心 / A* 五种算法逐步演示，
-            可上一步回退、看 Open / Closed 两张表怎么变。
-            <a href="ch3-search/index.html">打开可视化器 →</a></div>
-        </div>
 
         <figure class="meme sm">
           <img src="assets/memes/06-ciallo.jpg" alt="" loading="lazy">
