@@ -10,7 +10,7 @@
   --line:#243049; --line2:#1b2437;
   --ink:#e8eefb; --ink2:#a8b4cc; --ink3:#6f7d99; --ink4:#4c5875;
   --accent:#38bdf8; --accent-d:#0284c7; --accent-soft:#0c2a3f;
-  --good:#34d399; --bad:#f87171; --warn:#fbbf24; --purple:#a78bfa;
+  --good:#34d399; --bad:#f87171; --warn:#fbbf24;
   --radius:10px;
   --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
 }
@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 button{font:inherit;cursor:pointer}
 a{color:var(--accent);text-decoration:none}
 
-.hd{display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--bg2);
+.hd{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--bg2);
   border-bottom:1px solid var(--line);flex:0 0 auto}
 .hd .logo{font-weight:800;font-size:15px}
 .hd .sub{color:var(--ink3);font-size:12px}
@@ -38,71 +38,96 @@ a{color:var(--accent);text-decoration:none}
   padding:5px 11px;border-radius:8px;font-size:12.5px}
 .hd a:hover,.hd button:hover{border-color:var(--accent);color:var(--ink)}
 
-.tabs{display:flex;gap:6px;padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--line);flex:0 0 auto}
+/* 数据集工具条 */
+.dsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 16px;
+  background:var(--bg3);border-bottom:1px solid var(--line);flex:0 0 auto;font-size:12.5px}
+.dsbar .f{display:flex;align-items:center;gap:6px}
+.dsbar .lb{color:var(--ink4)}
+.dsbar input[type=number]{width:64px;background:var(--bg2);border:1px solid var(--line);
+  color:var(--ink);border-radius:6px;padding:3px 6px;font-size:12.5px}
+.dsbar select{background:var(--bg2);border:1px solid var(--line);color:var(--ink);
+  border-radius:6px;padding:3px 6px;font-size:12.5px}
+.dsbar .btn{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);
+  padding:5px 12px;border-radius:8px;font-weight:600}
+.dsbar .stat{color:var(--ink3);font-variant-numeric:tabular-nums}
+.dsbar .stat b{color:var(--ink)}
+.dchip{background:var(--bg2);border:1px solid var(--line);color:var(--ink3);
+  padding:3px 9px;border-radius:20px;font-size:12px}
+.dchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.dsbar .src{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);
+  padding:2px 9px;border-radius:20px;font-weight:700;font-size:12px}
+.dsbar .src b{font-weight:800}
+.dsbar .note{color:var(--ink4);font-size:11.5px}
+
+.tabs{display:flex;gap:6px;padding:7px 16px;background:var(--bg2);border-bottom:1px solid var(--line);flex:0 0 auto}
 .tabs button{background:var(--bg3);border:1px solid var(--line);color:var(--ink3);
-  padding:7px 16px;border-radius:9px;font-size:13px}
+  padding:6px 16px;border-radius:9px;font-size:13px}
 .tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 
-.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
-.panel{min-height:0;overflow-y:auto;background:var(--bg2)}
-.panel.right{border-left:1px solid var(--line)}
-.stage{min-height:0;display:flex;align-items:center;justify-content:center;padding:14px;background:var(--bg)}
-svg{display:block;width:100%;height:auto;max-height:100%}
-.blk{padding:11px 13px;border-bottom:1px solid var(--line2)}
+.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+.stage{min-height:0;overflow:auto;padding:12px;background:var(--bg)}
+.panel{min-height:0;overflow-y:auto;background:var(--bg2);border-left:1px solid var(--line)}
+.blk{padding:10px 13px;border-bottom:1px solid var(--line2)}
 .blk h3{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);font-weight:700}
 .small{font-size:12px;color:var(--ink3);line-height:1.6}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
-/* 证据按钮 / 预设 */
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* 病例列表 */
+.cases{display:grid;gap:5px}
+.case{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;
+  background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12.5px}
+.case:hover{border-color:var(--accent-d)}
+.case.on{border-color:var(--accent);background:var(--accent-soft)}
+.case .tag{font-size:10.5px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--ink3)}
+.case .tag.typ{color:var(--good);border-color:var(--good)}
+.case .tag.atp{color:var(--warn);border-color:var(--warn)}
+.case .tag.cfx{color:var(--bad);border-color:var(--bad)}
+.case .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case .rt{color:var(--ink4);font-variant-numeric:tabular-nums;font-size:11.5px}
+
+/* 证据 */
+.chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{background:var(--bg3);border:1px solid var(--line);color:var(--ink2);
-  padding:4px 9px;border-radius:20px;font-size:12px;display:inline-flex;gap:6px;align-items:center}
-.chip b{color:var(--ink);font-weight:600}
-.chip .x{color:var(--ink4);cursor:pointer;font-weight:700}
-.chip .x:hover{color:var(--bad)}
-.btn{background:var(--bg3);border:1px solid var(--line);color:var(--ink2);
-  padding:6px 11px;border-radius:8px;font-size:12.5px}
-.btn:hover{border-color:var(--accent-d);color:var(--ink)}
-.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
-.row{display:flex;gap:6px;flex-wrap:wrap}
+  padding:3px 8px;border-radius:14px;font-size:11.5px}
+.chip.hit{border-color:var(--bad);color:var(--bad)}
+.chip.miss{opacity:.4}
 
 /* 后验条 */
-.bars{display:grid;gap:7px}
-.bar-row{display:grid;grid-template-columns:64px 1fr 52px;gap:8px;align-items:center;font-size:12.5px}
+.bars{display:grid;gap:6px}
+.bar-row{display:grid;grid-template-columns:76px 1fr 54px;gap:8px;align-items:center;font-size:12.5px}
 .bar-row .nm{color:var(--ink2)}
-.bar{height:13px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bar{height:12px;background:var(--bg3);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .25s}
 .bar-row.top .bar i{background:var(--good)}
 .bar-row .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3)}
 .bar-row.top .vl{color:var(--good);font-weight:700}
 
-/* 统计 */
-.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12.5px}
-.kv span{color:var(--ink3)}
-.kv b{text-align:right;font-variant-numeric:tabular-nums}
-
 /* 表格 */
 .tb{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
-.tb th{color:var(--ink4);font-weight:600;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
-.tb th:last-child,.tb td:last-child{text-align:right}
-.tb td{padding:2.5px 6px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.tb th{color:var(--ink4);font-weight:600;text-align:left;padding:3px 5px;border-bottom:1px solid var(--line)}
+.tb td{padding:2.5px 5px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.tb tr:last-child td{border-bottom:0}
+.tb .r{text-align:right}
 .tb tr.best td{color:var(--good);font-weight:700}
+.cm td,.cm th{text-align:center;padding:3px 4px;font-size:11px}
+.cm th:first-child{text-align:left}
+.cm td.hit{background:var(--accent-soft);color:var(--accent);font-weight:700}
 
 /* 规则 */
 .rule{background:var(--bg3);border:1px solid var(--line);border-left:3px solid var(--accent);
-  border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+  border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.6;color:var(--ink2)}
 .rule b{color:var(--ink)}
 .rule .k{color:var(--accent)}
 
-.legend{display:grid;gap:5px;font-size:11.5px;color:var(--ink3)}
-.legend div{display:flex;align-items:center;gap:7px}
-.legend i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--line)}
+/* CPT 热力图 */
+.cpt{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px}
+.cpt th{color:var(--ink3);font-weight:600;font-size:11px;padding:2px 3px;text-align:center}
+.cpt th.rowh{text-align:left;white-space:nowrap;padding-right:6px}
+.cpt td{width:54px;height:22px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cpt td.lo{color:var(--ink4)}
 
-/* SVG 节点 */
-.nd{cursor:pointer}
-.nd rect{stroke-width:1.8;transition:fill .2s}
-.nd text{user-select:none}
-.eg{stroke:var(--line);stroke-width:1.5;fill:none}
+/* 树 */
+svg{display:block}
 .dt-edge{stroke:var(--line);stroke-width:1.8;fill:none}
 .dt-edge.on{stroke:var(--accent);stroke-width:3.2}
 .dt-node ellipse{stroke:var(--line);stroke-width:1.8;fill:var(--bg2)}
@@ -110,12 +135,15 @@ svg{display:block;width:100%;height:auto;max-height:100%}
 .dt-node.leaf ellipse{fill:var(--bg3)}
 .dt-node.leaf.on ellipse{fill:var(--accent-soft);stroke:var(--accent)}
 
-.foot{padding:7px 16px;background:var(--bg2);border-top:1px solid var(--line);
+.foot{padding:6px 16px;background:var(--bg2);border-top:1px solid var(--line);
   font-size:11.5px;color:var(--ink4);flex:0 0 auto}
+.ctl{display:grid;gap:6px;font-size:12px}
+.ctl label{display:flex;justify-content:space-between;color:var(--ink3)}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
 
-@media (max-width:1000px){
+@media (max-width:1050px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .panel.right{border-left:0;border-top:1px solid var(--line);max-height:44vh}
+  .panel{border-left:0;border-top:1px solid var(--line);max-height:46vh}
   body{overflow:auto}
 }
 </style>
@@ -125,13 +153,20 @@ svg{display:block;width:100%;height:auto;max-height:100%}
 <header class="hd">
   <div>
     <div class="logo">知识表达 playground</div>
-    <div class="sub">贝叶斯网络推理 · 决策树</div>
+    <div class="sub">DDXPlus 真实数据 · 贝叶斯网络 · 决策树</div>
   </div>
   <span class="sp"></span>
   <a href="index.html">第 4 章说明</a>
   <a href="../index.html">手册首页</a>
   <button id="theme">◐</button>
 </header>
+
+<div class="dsbar">
+  <span class="src"><b>DDXPlus</b> 真实数据</span>
+  <span class="stat" id="dstat">加载中…</span>
+  <span class="sp" style="flex:1"></span>
+  <span class="note" id="dnote"></span>
+</div>
 
 <div class="tabs">
   <button data-tab="bn" class="on">贝叶斯网络</button>
@@ -140,176 +175,446 @@ svg{display:block;width:100%;height:auto;max-height:100%}
 
 <div class="app">
   <!-- ================= 贝叶斯网络 ================= -->
-  <div class="stage" id="stage-bn"><div id="bn-svg" style="width:100%"></div></div>
+  <section class="stage" id="bn-stage">
+    <h3 style="margin:2px 0 8px;font-size:12px;color:var(--ink3);font-weight:600">
+      学到的 CPT：P(症状 = 是 | 疾病)　<span style="color:var(--ink4);font-weight:400">每格是一列 CPT，来自训练集的频率统计（Laplace 平滑）</span>
+    </h3>
+    <div id="cpt-host"></div>
+  </section>
 
-  <div class="panel right" id="panel-bn">
+  <aside class="panel" id="bn-panel">
     <div class="blk">
-      <h3>证据（点图上的节点改）</h3>
-      <div class="chips" id="ev-chips"><span class="small">还没有证据</span></div>
-      <div class="row" style="margin-top:9px">
-        <button class="btn" data-preset="none">清空</button>
-        <button class="btn" data-preset="flu">流感样</button>
-        <button class="btn" data-preset="covid">新冠样</button>
-        <button class="btn" data-preset="allergy">过敏样</button>
-        <button class="btn" data-preset="confuse">混淆病例</button>
-      </div>
+      <h3>测试病例（10 个）</h3>
+      <div class="cases" id="cases-bn"></div>
     </div>
-
     <div class="blk">
-      <h3>后验概率 P(疾病 | 证据)</h3>
-      <div class="bars" id="bars"></div>
+      <h3>当前病例的症状</h3>
+      <div class="chips" id="case-sym-bn"></div>
     </div>
-
     <div class="blk">
-      <h3>这次推理怎么算的</h3>
-      <div class="kv">
-        <span>未观测变量</span><b id="k-hidden">—</b>
-        <span>枚举项数 2^k</span><b id="k-terms">—</b>
-        <span>求和规模</span><b id="k-joint">—</b>
-        <span>耗时</span><b id="k-ms">—</b>
-      </div>
-      <p class="small" style="margin:8px 0 0" id="k-note"></p>
+      <h3>后验概率 P(疾病 | 症状)</h3>
+      <div class="bars" id="bars-bn"></div>
+      <p class="small" id="post-note" style="margin:8px 0 0"></p>
     </div>
-
     <div class="blk">
-      <h3>图例</h3>
-      <div class="legend">
-        <div><i style="background:var(--bad);border-color:var(--bad)"></i>证据 = 是</div>
-        <div><i style="background:var(--accent-d);border-color:var(--accent-d)"></i>证据 = 否</div>
-        <div><i style="background:var(--bg2)"></i>未观测</div>
-        <div style="color:var(--ink4)">疾病节点越亮 = 后验越高</div>
-      </div>
+      <h3>怎么算出来的</h3>
+      <table class="tb" id="calc-bn"></table>
+      <p class="small" style="margin:7px 0 0">
+        结构是「疾病 → 症状」的一棵树，每个症状只认一个父节点。没观测到的症状在求和时对每个疾病都贡献 1，
+        所以精确枚举直接化简成右边的乘法，不用真的枚举 2^k 项。
+      </p>
     </div>
-  </div>
+  </aside>
 
   <!-- ================= 决策树 ================= -->
-  <div class="stage" id="stage-dt" hidden><div id="dt-svg" style="width:100%"></div></div>
+  <section class="stage" id="dt-stage" hidden>
+    <div id="dt-host"></div>
+  </section>
 
-  <div class="panel right" id="panel-dt" hidden>
+  <aside class="panel" id="dt-panel" hidden>
     <div class="blk">
-      <h3>病例特征（点一下切换）</h3>
-      <div class="chips" id="pt-chips"></div>
+      <h3>测试病例（10 个）</h3>
+      <div class="cases" id="cases-dt"></div>
     </div>
-
     <div class="blk">
       <h3>判定路径</h3>
       <div class="rule" id="dt-rule">—</div>
     </div>
-
     <div class="blk">
-      <h3>树规模与训练表现</h3>
-      <div class="kv">
-        <span>节点数</span><b id="dt-nodes">—</b>
-        <span>深度</span><b id="dt-depth">—</b>
-        <span>叶节点</span><b id="dt-leaves">—</b>
-        <span>训练准确率</span><b id="dt-acc">—</b>
-        <span>样本数</span><b id="dt-rows">—</b>
+      <h3>训练 / 测试</h3>
+      <div class="ctl">
+        <label><span>最大深度</span><b id="v-depth">4</b></label>
+        <input type="range" id="dt-depth" min="2" max="7" value="4">
+        <label><span>叶节点最小样本</span><b id="v-leaf">4</b></label>
+        <input type="range" id="dt-leaf" min="1" max="20" value="4">
+        <label><span>只用信息增益前 K 个特征</span><b id="v-topk">全部</b></label>
+        <input type="range" id="dt-topk" min="0" max="12" value="0">
+      </div>
+      <div class="small" style="margin-top:6px">
+        深度和叶样本数是<b>预剪枝</b>：不满足就直接停。K 是特征选择——症状太多时树会长得很深、规则也读不动。
       </div>
     </div>
-
+    <div class="blk">
+      <h3>指标</h3>
+      <div class="tb" style="display:grid;grid-template-columns:1fr auto;gap:3px" id="dt-metrics"></div>
+    </div>
+    <div class="blk">
+      <h3>混淆矩阵（测试集）</h3>
+      <table class="tb cm" id="dt-cm"></table>
+    </div>
     <div class="blk">
       <h3>根节点为什么选它</h3>
       <table class="tb" id="dt-gain"></table>
-      <p class="small" style="margin:7px 0 0">信息增益 = 划分前的熵 − 划分后的加权熵。ID3 每次挑增益最大的特征。</p>
     </div>
-  </div>
+  </aside>
 </div>
 
 <footer class="foot">
-  仅用于教学演示，<b>不构成任何医疗建议或临床决策依据</b>。网络参数与病例为演示用的人工设定。
+  数据来源：<b>DDXPlus</b>（Tchango et al., NeurIPS 2022 Datasets &amp; Benchmarks）官方 train / test split 抽样，
+  5 种呼吸道疾病、16 个二元特征。仅用于教学演示，<b>不构成任何医疗建议或临床决策依据</b>。
 </footer>
 
+<script src="data/ddxplus.js"></script>
 <script>
 (function () {
   'use strict';
 
-  /* ================================================================
-     一、贝叶斯网络
-     ================================================================ */
+  /* =====================================================
+     0. 数据字典
+     ===================================================== */
 
-  /* 节点：风险因素 → 疾病 → 症状。CPT 用 noisy-OR 参数紧凑表达 */
-  var BN = [
-    { id:'S', name:'吸烟',     type:'risk',    x:140, y:60,  prior:0.30 },
-    { id:'A', name:'年龄≥60',  type:'risk',    x:330, y:60,  prior:0.25 },
-
-    { id:'P', name:'肺炎',     type:'disease', x:200, y:180, parents:['S','A'], noisy:{S:0.35,A:0.30}, leak:0.02 },
-    { id:'F', name:'流感',     type:'disease', x:430, y:180, prior:0.18 },
-    { id:'C', name:'新冠',     type:'disease', x:640, y:180, prior:0.10 },
-    { id:'L', name:'过敏',     type:'disease', x:860, y:180, prior:0.22 },
-
-    { id:'B', name:'呼吸困难', type:'symptom', x:110, y:330, parents:['P'],       noisy:{P:0.80}, leak:0.03 },
-    { id:'T', name:'发热',     type:'symptom', x:250, y:330, parents:['F','C','P'], noisy:{F:0.90,C:0.85,P:0.80}, leak:0.03 },
-    { id:'K', name:'咳嗽',     type:'symptom', x:380, y:330, parents:['F','C','P'], noisy:{F:0.75,C:0.80,P:0.85}, leak:0.05 },
-    { id:'G', name:'乏力',     type:'symptom', x:500, y:330, parents:['F','C'],     noisy:{F:0.80,C:0.85}, leak:0.08 },
-    { id:'M', name:'嗅觉丧失', type:'symptom', x:620, y:330, parents:['C'],         noisy:{C:0.70}, leak:0.02 },
-    { id:'H', name:'头痛',     type:'symptom', x:740, y:330, parents:['F','L'],     noisy:{F:0.60,L:0.25}, leak:0.06 },
-    { id:'R', name:'流鼻涕',   type:'symptom', x:860, y:330, parents:['L'],         noisy:{L:0.85}, leak:0.10 }
-  ];
-  var NB = {}; BN.forEach(function (n) { NB[n.id] = n; });
-  var DISEASES = ['P', 'F', 'C', 'L'];
-  var evidence = {};
-
-  function prob1(node, asg) {
-    if (!node.parents || !node.parents.length) return node.prior;
-    var prod = 1 - (node.leak || 0);
-    for (var i = 0; i < node.parents.length; i++) {
-      var pid = node.parents[i];
-      if (asg[pid] === 1) prod *= (1 - node.noisy[pid]);
-    }
-    return 1 - prod;
+  var D = window.DDXPLUS;
+  if (!D) {
+    document.getElementById('dstat').textContent = '数据文件没加载到（ch4-kr/data/ddxplus.js）';
+    return;
   }
 
-  function jointProb(asg) {
-    var p = 1;
-    for (var i = 0; i < BN.length; i++) {
-      var n = BN[i], q = prob1(n, asg);
-      p *= (asg[n.id] === 1) ? q : (1 - q);
-    }
-    return p;
+  var SYM = D.features;
+  var DIS = D.diseases;
+  var DIS_BY = {}; DIS.forEach(function (d) { DIS_BY[d.k] = d; });
+
+  var S = {
+    train: [], test: [], cases: [], cur: 0,
+    prior: {}, cpt: {},
+    tree: null, dtDepth: 4, dtLeaf: 4, dtTopK: 0, dtMetrics: null, dtFeats: []
+  };
+
+  function toPatient(r) {
+    var sx = {};
+    for (var i = 0; i < SYM.length; i++) sx[SYM[i].k] = (r[3] >> i) & 1;
+    return { age: r[0], sex: r[1] ? '男' : '女', di: r[2],
+             y: DIS[r[2]].n, yk: DIS[r[2]].k, sx: sx };
   }
 
-  var lastInfer = null;
-  function infer() {
-    var hidden = [];
-    for (var i = 0; i < BN.length; i++) if (!(BN[i].id in evidence)) hidden.push(BN[i].id);
-    var k = hidden.length, terms = Math.pow(2, k);
-    var total = 0, bucket = {};
-    DISEASES.forEach(function (d) { bucket[d] = [0, 0]; });
+  /* 直接从官方 split 读，不再在页面上重新划分 */
+  function loadData() {
+    S.train = D.train.map(toPatient);
+    S.test = D.test.map(toPatient);
+    estimateCPT();
+    S.cases = pickCases();
+    S.cur = 0;
+  }
 
-    var t0 = performance.now();
-    var asg = {};
-    for (var mask = 0; mask < terms; mask++) {
-      for (var j = 0; j < k; j++) asg[hidden[j]] = (mask >> j) & 1;
-      for (var id in evidence) asg[id] = evidence[id];
-      var p = jointProb(asg);
-      total += p;
-      for (var d = 0; d < DISEASES.length; d++) {
-        var key = DISEASES[d];
-        if (key in asg) bucket[key][asg[key]] += p;
+  function estimateCPT() {
+    S.prior = {}; S.cpt = {};
+    SYM.forEach(function (s) { S.cpt[s.k] = {}; });
+    var cnt = {}, tot = {};
+    DIS.forEach(function (d) { cnt[d.k] = {}; tot[d.k] = 0; });
+    S.train.forEach(function (p) {
+      tot[p.yk]++;
+      SYM.forEach(function (s) { cnt[p.yk][s.k] = (cnt[p.yk][s.k] || 0) + p.sx[s.k]; });
+    });
+    var n = S.train.length, alpha = 1;
+    DIS.forEach(function (d) {
+      S.prior[d.k] = tot[d.k] / n;
+      SYM.forEach(function (s) {
+        S.cpt[s.k][d.k] = (cnt[d.k][s.k] + alpha) / (tot[d.k] + 2 * alpha);
+      });
+    });
+  }
+
+  function infer(p) {
+    var res = {}, sum = 0;
+    DIS.forEach(function (d) {
+      var pr = S.prior[d.k] || 1e-9;
+      var prod = 1, terms = [];
+      SYM.forEach(function (s) {
+        if (!p.sx[s.k]) return;
+        var q = S.cpt[s.k][d.k];
+        prod *= q;
+        terms.push({ s: s, q: q });
+      });
+      var raw = pr * prod;
+      res[d.k] = { prior: pr, prod: prod, raw: raw, terms: terms };
+      sum += raw;
+    });
+    DIS.forEach(function (d) { res[d.k].post = sum > 0 ? res[d.k].raw / sum : 0; });
+    return res;
+  }
+
+  function pickCases() {
+    var keys = DIS.map(function (d) { return d.k; });
+    var pool = S.test.map(function (p) {
+      var r = infer(p);
+      var arr = keys.map(function (k) { return { k: k, p: r[k].post }; })
+                     .sort(function (a, b) { return b.p - a.p; });
+      var nSym = SYM.filter(function (s) { return p.sx[s.k]; }).length;
+      return { p: p, top: arr[0].p, gap: arr[0].p - (arr[1] ? arr[1].p : 0), nSym: nSym, r: r };
+    });
+    var used = new Set(), out = [];
+    /* 按疾病轮转取，避免 10 个病例全落在同一种病上 */
+    function take(list, tag, count) {
+      var byDis = {};
+      list.forEach(function (o) { (byDis[o.p.y] = byDis[o.p.y] || []).push(o); });
+      var keys = Object.keys(byDis), guard = 0;
+      while (out.length < count && guard++ < 300) {
+        var took = false;
+        for (var i = 0; i < keys.length && out.length < count; i++) {
+          var arr = byDis[keys[i]];
+          while (arr.length) {
+            var o = arr.shift();
+            if (used.has(o.p)) continue;
+            used.add(o.p);
+            out.push({ p: o.p, tag: tag, r: o.r, top: o.top, gap: o.gap });
+            took = true;
+            break;
+          }
+        }
+        if (!took) break;
       }
     }
-    var ms = performance.now() - t0;
-
-    var post = {};
-    DISEASES.forEach(function (d) {
-      post[d] = total > 0 ? bucket[d][1] / total : 0;
-    });
-    lastInfer = { k: k, terms: terms, joints: terms * BN.length, ms: ms, total: total, post: post };
-    return lastInfer;
+    take(pool.slice().sort(function (a, b) { return b.top - a.top; }), '典型', 4);
+    take(pool.slice().sort(function (a, b) { return a.nSym - b.nSym; }), '非典型', 3);
+    take(pool.slice().sort(function (a, b) { return a.gap - b.gap; }), '混淆', 3);
+    return out;
   }
 
-  /* ---------- 画图 ---------- */
+  /* =====================================================
+     4. 决策树（ID3 + 预剪枝 + 特征选择）
+     ===================================================== */
+
+  function ageBin(a) {
+    if (a < 18) return '儿童';
+    if (a < 35) return '青年';
+    if (a < 55) return '中年';
+    return '老年';
+  }
+  function featDefs() {
+    var fs = SYM.map(function (s) { return { k: 's:' + s.k, n: s.n, get: function (p) { return p.sx[s.k]; } }; });
+    fs.push({ k: 'age', n: '年龄', get: function (p) { return ageBin(p.age); } });
+    fs.push({ k: 'sex', n: '性别', get: function (p) { return p.sex; } });
+    return fs;
+  }
+
+  function entropy(rows, labelOf) {
+    var c = {}, n = rows.length, h = 0;
+    rows.forEach(function (r) { var y = labelOf(r); c[y] = (c[y] || 0) + 1; });
+    for (var k in c) { var p = c[k] / n; if (p > 0) h -= p * Math.log2(p); }
+    return h;
+  }
+  function gainOf(rows, f, labelOf) {
+    var base = entropy(rows, labelOf), n = rows.length, rest = 0, parts = {};
+    rows.forEach(function (r) { var v = f.get(r); (parts[v] = parts[v] || []).push(r); });
+    for (var v in parts) rest += (parts[v].length / n) * entropy(parts[v], labelOf);
+    return { gain: base - rest, parts: parts, base: base, rest: rest };
+  }
+
+  function buildTree(rows, feats, depth, labelOf) {
+    var c = {}, labels = [];
+    rows.forEach(function (r) { var y = labelOf(r); if (!c[y]) { c[y] = 0; labels.push(y); } c[y]++; });
+    function maj() { return labels.slice().sort(function (a, b) { return c[b] - c[a]; })[0]; }
+    var leaf = { leaf: true, label: maj(), counts: c, n: rows.length };
+
+    if (labels.length === 1) return leaf;
+    if (depth >= S.dtDepth) return leaf;
+    if (rows.length < S.dtLeaf * 2) return leaf;
+    if (!feats.length) return leaf;
+
+    var best = null;
+    feats.forEach(function (f) {
+      var g = gainOf(rows, f, labelOf);
+      if (!best || g.gain > best.g.gain) best = { f: f, g: g };
+    });
+    if (!best || best.g.gain <= 1e-9) return leaf;
+
+    var rest = feats.filter(function (f) { return f.k !== best.f.k; });
+    var kids = [];
+    Object.keys(best.g.parts).forEach(function (v) {
+      var sub = best.g.parts[v];
+      if (sub.length < S.dtLeaf) {
+        var cc = {}, ll = [];
+        sub.forEach(function (r) { var y = labelOf(r); if (!cc[y]) { cc[y] = 0; ll.push(y); } cc[y]++; });
+        kids.push({ v: v, node: { leaf: true, label: ll.sort(function (a, b) { return cc[b] - cc[a]; })[0], counts: cc, n: sub.length } });
+      } else {
+        kids.push({ v: v, node: buildTree(sub, rest, depth + 1, labelOf) });
+      }
+    });
+    return { feat: best.f.k, featName: best.f.n, gain: best.g.gain, kids: kids, n: rows.length };
+  }
+
+  function trainDT() {
+    var feats = featDefs();
+    if (S.dtTopK > 0) {
+      var scored = feats.map(function (f) { return { f: f, g: gainOf(S.train, f, function (p) { return p.y; }).gain }; });
+      scored.sort(function (a, b) { return b.g - a.g; });
+      feats = scored.slice(0, S.dtTopK).map(function (o) { return o.f; });
+    }
+    S.dtFeats = feats;
+    S.tree = buildTree(S.train, feats, 0, function (p) { return p.y; });
+
+    var ok = 0, cm = {}, names = DIS.map(function (d) { return d.k; }).map(function (k) { return DIS_BY[k].n; });
+    names.forEach(function (a) { cm[a] = {}; names.forEach(function (b) { cm[a][b] = 0; }); });
+    S.test.forEach(function (p) {
+      var pred = walkTree(S.tree, p).leaf.label;
+      if (pred === p.y) ok++;
+      if (cm[p.y] && cm[p.y][pred] != null) cm[p.y][pred]++;
+    });
+    var nodes = 0, leaves = 0, depth = 0;
+    (function rec(nd, d) {
+      nodes++; depth = Math.max(depth, d);
+      if (nd.leaf) { leaves++; return; }
+      nd.kids.forEach(function (k) { rec(k.node, d + 1); });
+    })(S.tree, 0);
+    S.dtMetrics = {
+      nodes: nodes, leaves: leaves, depth: depth,
+      acc: S.test.length ? ok / S.test.length : 0,
+      trainAcc: accOn(S.train), cm: cm, nTrain: S.train.length, nTest: S.test.length
+    };
+  }
+  function accOn(rows) {
+    var ok = 0;
+    rows.forEach(function (p) { if (walkTree(S.tree, p).leaf.label === p.y) ok++; });
+    return rows.length ? ok / rows.length : 0;
+  }
+
+  function walkTree(nd, p) {
+    var path = [], cur = nd, feats = featDefs();
+    var map = {};
+    feats.forEach(function (f) { map[f.k] = f; });
+    var guard = 0;
+    while (!cur.leaf && guard++ < 30) {
+      var f = map[cur.feat];
+      var v = f ? String(f.get(p)) : '';
+      var kid = null;
+      for (var i = 0; i < cur.kids.length; i++) {
+        if (String(cur.kids[i].v) === v) { kid = cur.kids[i]; break; }
+      }
+      if (!kid) break;                       // 测试样本出现训练时没见过的取值，停在这里
+      path.push({ feat: cur.featName || cur.feat, v: v });
+      cur = kid.node;
+    }
+    return { leaf: cur, path: path };
+  }
+
+  /* =====================================================
+     5. 渲染：数据集条
+     ===================================================== */
+
   var PAL = {};
   function readPal() {
     var cs = getComputedStyle(document.documentElement);
     function v(n) { return cs.getPropertyValue(n).trim(); }
     PAL = {
-      ink: v('--ink'), ink2: v('--ink2'), ink3: v('--ink3'),
+      ink: v('--ink'), ink3: v('--ink3'), ink4: v('--ink4'),
       line: v('--line'), bg2: v('--bg2'), bg3: v('--bg3'),
-      accent: v('--accent'), bad: v('--bad'), good: v('--good')
+      accent: v('--accent'), good: v('--good'), bad: v('--bad'), warn: v('--warn')
     };
   }
-  readPal();
+
+  function paintDatasetStat() {
+    var nSym = 0;
+    S.train.forEach(function (p) { nSym += SYM.filter(function (s) { return p.sx[s.k]; }).length; });
+    document.getElementById('dstat').innerHTML =
+      '训练 <b>' + S.train.length.toLocaleString() + '</b>（train split）· 测试 <b>' +
+      S.test.length.toLocaleString() + '</b>（test split）· 疾病 <b>' + DIS.length +
+      '</b> · 二元特征 <b>' + SYM.length + '</b> · 平均每例 <b>' +
+      (S.train.length ? (nSym / S.train.length).toFixed(1) : 0) + '</b> 个';
+    document.getElementById('dnote').textContent =
+      '特征：' + SYM.length + ' 个二元项（症状 + 风险因素）+ 年龄 + 性别';
+  }
+
+  /* =====================================================
+     6. 渲染：CPT 热力图
+     ===================================================== */
+
+  function paintCPT() {
+    var host = document.getElementById('cpt-host');
+    var html = '<table class="cpt"><tr><th class="rowh">症状 \\ 疾病</th>';
+    DIS.map(function (d) { return d.k; }).forEach(function (dk) { html += '<th>' + DIS_BY[dk].n + '</th>'; });
+    html += '<th>背景</th></tr>';
+
+    SYM.forEach(function (s) {
+      var max = 0;
+      DIS.map(function (d) { return d.k; }).forEach(function (dk) { max = Math.max(max, S.cpt[s.k][dk]); });
+      var isSig = max >= 0.35;
+      html += '<tr><th class="rowh" style="color:' + (isSig ? 'var(--ink2)' : 'var(--ink4)') + '">' + s.n + '</th>';
+      DIS.map(function (d) { return d.k; }).forEach(function (dk) {
+        var p = S.cpt[s.k][dk];
+        var a = Math.min(0.85, p * 0.9);
+        var bg = 'rgba(56,189,248,' + a.toFixed(2) + ')';
+        var txt = p > 0.5 ? '#04121f' : 'var(--ink)';
+        html += '<td style="background:' + bg + ';color:' + txt + '">' + p.toFixed(2) + '</td>';
+      });
+      html += '<td class="lo">0.04</td></tr>';
+    });
+    html += '</table>';
+    host.innerHTML = html;
+  }
+
+  /* =====================================================
+     7. 渲染：病例 & 后验
+     ===================================================== */
+
+  function dispV(v) {
+    var t = String(v);
+    if (t === '1') return '是';
+    if (t === '0') return '否';
+    return t;
+  }
+  function paintCases(which) {
+    var box = document.getElementById('cases-' + which);
+    var html = '';
+    S.cases.forEach(function (c, i) {
+      var cls = c.tag === '典型' ? 'typ' : c.tag === '非典型' ? 'atp' : 'cfx';
+      var r = infer(c.p);
+      var top = DIS.map(function (d) { return d.k; }).map(function (k) { return { k: k, p: r[k].post }; }).sort(function (a, b) { return b.p - a.p; })[0];
+      html += '<div class="case' + (i === S.cur ? ' on' : '') + '" data-i="' + i + '">' +
+        '<span class="tag ' + cls + '">' + c.tag + '</span>' +
+        '<span class="nm">' + c.p.y + ' · ' + SYM.filter(function (s) { return c.p.sx[s.k]; }).length + ' 个症状</span>' +
+        '<span class="rt">' + DIS_BY[top.k].n + ' ' + (top.p * 100).toFixed(0) + '%</span></div>';
+    });
+    box.innerHTML = html;
+    [].forEach.call(box.querySelectorAll('[data-i]'), function (el) {
+      el.onclick = function () { S.cur = Number(el.getAttribute('data-i')); paintAll(); };
+    });
+  }
+
+  function paintCaseSymptoms() {
+    var c = S.cases[S.cur];
+    var box = document.getElementById('case-sym-bn');
+    var html = '';
+    SYM.forEach(function (s) {
+      if (c.p.sx[s.k]) html += '<span class="chip hit">' + s.n + '</span>';
+    });
+    box.innerHTML = html || '<span class="small">无</span>';
+  }
+
+  function paintPosterior() {
+    var c = S.cases[S.cur];
+    var r = infer(c.p);
+    var arr = DIS.map(function (d) { return d.k; }).map(function (k) { return { k: k, p: r[k].post }; })
+                      .sort(function (a, b) { return b.p - a.p; });
+    var html = '';
+    arr.forEach(function (o, i) {
+      html += '<div class="bar-row' + (i === 0 ? ' top' : '') + '">' +
+        '<span class="nm">' + DIS_BY[o.k].n + '</span>' +
+        '<span class="bar"><i style="width:' + Math.max(1, o.p * 100).toFixed(1) + '%"></i></span>' +
+        '<span class="vl">' + (o.p * 100).toFixed(1) + '%</span></div>';
+    });
+    document.getElementById('bars-bn').innerHTML = html;
+
+    var rows = '<tr><th>疾病</th><th class="r">先验</th><th class="r">∏ P(症状|疾病)</th><th class="r">后验</th></tr>';
+    arr.forEach(function (o, i) {
+      var x = r[o.k];
+      rows += '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + DIS_BY[o.k].n +
+        '</td><td class="r">' + x.prior.toFixed(3) +
+        '</td><td class="r">' + (x.prod < 1e-6 ? x.prod.toExponential(1) : x.prod.toFixed(4)) +
+        '</td><td class="r">' + (x.post * 100).toFixed(1) + '%</td></tr>';
+    });
+    document.getElementById('calc-bn').innerHTML = rows;
+    var note = document.getElementById('post-note');
+    if (note) {
+      var top = arr[0].p;
+      note.innerHTML = top > 0.95
+        ? '这个后验几乎顶到 100% —— 不是模型多准，而是<b>朴素贝叶斯把各症状当条件独立</b>：证据一多，' +
+          '似然连乘就会把差距放大。这是这个结构最大的局限，报告里值得写一笔。'
+        : '后验没有顶满，说明几个疾病在证据下仍然接近——这类病例就是「混淆病例」，适合拿来讨论边界。';
+    }
+  }
+
+  /* =====================================================
+     8. 渲染：决策树
+     ===================================================== */
 
   var SVGNS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs) {
@@ -318,307 +623,52 @@ svg{display:block;width:100%;height:auto;max-height:100%}
     return e;
   }
 
-  function nodeH(n) { return n.type === 'disease' ? 46 : 34; }
+  function paintTree() {
+    var host = document.getElementById('dt-host');
+    var svg = el('svg', { viewBox: '0 0 1000 460' });
+    var leafW = 116, cursor = { x: 40 }, all = [];
 
-  function drawBN() {
-    var host = document.getElementById('bn-svg');
-    var svg = el('svg', { viewBox: '0 0 1000 400' });
-
-    function boxW(n) { return Math.max(72, n.name.length * 15 + 24); }
-
-    BN.forEach(function (n) {
-      if (!n.parents) return;
-      n.parents.forEach(function (pid) {
-        var p = NB[pid];
-        svg.appendChild(el('line', {
-          x1: p.x, y1: p.y + nodeH(p) / 2, x2: n.x, y2: n.y - nodeH(n) / 2, 'class': 'eg'
-        }));
-      });
-    });
-
-    BN.forEach(function (n) {
-      var w = boxW(n), h = nodeH(n), dis = n.type === 'disease';
-      var g = el('g', { 'class': 'nd', 'data-id': n.id });
-      g.appendChild(el('rect', {
-        x: n.x - w / 2, y: n.y - h / 2, width: w, height: h, rx: 10, ry: 10
-      }));
-      var t = el('text', {
-        x: n.x, y: n.y + (dis ? -4 : 4.5), 'text-anchor': 'middle',
-        'font-size': n.name.length > 3 ? '12' : '13', 'font-weight': '700',
-        'data-role': 'name'
-      });
-      t.textContent = n.name;
-      g.appendChild(t);
-      if (dis) {
-        var post = el('text', {
-          x: n.x, y: n.y + 14, 'text-anchor': 'middle',
-          'font-size': '11.5', 'font-weight': '700', 'data-role': 'pct', id: 'post-' + n.id
-        });
-        post.textContent = '';
-        g.appendChild(post);
+    (function place(nd, d) {
+      nd.y = 48 + d * 92;
+      if (nd.leaf) { nd.x = cursor.x + leafW / 2; cursor.x += leafW; }
+      else {
+        var xs = nd.kids.map(function (k) { return place(k.node, d + 1); });
+        nd.x = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
       }
-      svg.appendChild(g);
-    });
+      all.push(nd);
+      return nd.x;
+    })(S.tree, 0);
 
-    host.innerHTML = '';
-    host.appendChild(svg);
-
-    svg.addEventListener('click', function (e) {
-      var g = e.target.closest('[data-id]');
-      if (!g) return;
-      var id = g.getAttribute('data-id');
-      var cur = evidence[id];
-      if (cur === undefined) evidence[id] = 1;
-      else if (cur === 1) evidence[id] = 0;
-      else delete evidence[id];
-      updateBN();
-    });
-    updateBN();
-  }
-
-  function paintBNNodes() {
-    BN.forEach(function (n) {
-      var g = document.querySelector('.nd[data-id="' + n.id + '"]');
-      if (!g) return;
-      var rect = g.querySelector('rect');
-      var nameT = g.querySelector('[data-role="name"]');
-      var pctT = g.querySelector('[data-role="pct"]');
-      var ev = evidence[n.id];
-
-      if (ev === 1) {
-        rect.setAttribute('fill', PAL.bad); rect.setAttribute('stroke', PAL.bad);
-        nameT.setAttribute('fill', '#fff');
-        if (pctT) pctT.setAttribute('fill', '#ffe4e6');
-      } else if (ev === 0) {
-        rect.setAttribute('fill', PAL.accent); rect.setAttribute('stroke', PAL.accent);
-        nameT.setAttribute('fill', '#04121f');
-        if (pctT) pctT.setAttribute('fill', '#08304a');
-      } else if (n.type === 'disease' && lastInfer) {
-        var p = lastInfer.post[n.id] || 0;
-        rect.setAttribute('fill', 'rgba(56,189,248,' + (0.05 + 0.80 * p).toFixed(2) + ')');
-        rect.setAttribute('stroke', PAL.accent);
-        var bright = p > 0.45;
-        nameT.setAttribute('fill', bright ? '#062033' : PAL.ink);
-        if (pctT) pctT.setAttribute('fill', bright ? '#0a3d5e' : PAL.accent);
-      } else {
-        rect.setAttribute('fill', PAL.bg2);
-        rect.setAttribute('stroke', PAL.line);
-        nameT.setAttribute('fill', PAL.ink);
-        if (pctT) pctT.setAttribute('fill', PAL.accent);
-      }
-      if (pctT) pctT.textContent = lastInfer ? (lastInfer.post[n.id] * 100).toFixed(1) + '%' : '';
-    });
-  }
-
-  function paintEvidence() {
-    var box = document.getElementById('ev-chips');
-    var ids = Object.keys(evidence);
-    if (!ids.length) { box.innerHTML = '<span class="small">还没有证据（所有病都按先验）</span>'; return; }
-    var html = '';
-    ids.forEach(function (id) {
-      var n = NB[id];
-      html += '<span class="chip"><b>' + n.name + '</b>' + (evidence[id] ? '= 是' : '= 否') +
-              '<span class="x" data-del="' + id + '">×</span></span>';
-    });
-    box.innerHTML = html;
-    [].forEach.call(box.querySelectorAll('[data-del]'), function (x) {
-      x.onclick = function (e) {
-        e.stopPropagation();
-        delete evidence[x.getAttribute('data-del')];
-        updateBN();
-      };
-    });
-  }
-
-  function paintBars() {
-    var box = document.getElementById('bars');
-    var arr = DISEASES.map(function (d) { return { id: d, p: lastInfer.post[d] }; });
-    arr.sort(function (a, b) { return b.p - a.p; });
-    var html = '';
-    arr.forEach(function (o, i) {
-      html += '<div class="bar-row' + (i === 0 && o.p > 0.01 ? ' top' : '') + '">' +
-        '<span class="nm">' + NB[o.id].name + '</span>' +
-        '<span class="bar"><i style="width:' + Math.max(1, o.p * 100).toFixed(1) + '%"></i></span>' +
-        '<span class="vl">' + (o.p * 100).toFixed(1) + '%</span></div>';
-    });
-    box.innerHTML = html;
-  }
-
-  function paintInferStats() {
-    var r = lastInfer;
-    document.getElementById('k-hidden').textContent = r.k;
-    document.getElementById('k-terms').textContent = r.terms.toLocaleString();
-    document.getElementById('k-joint').textContent = r.joints.toLocaleString() + ' 次';
-    document.getElementById('k-ms').textContent = r.ms.toFixed(2) + ' ms';
-    document.getElementById('k-note').innerHTML = r.k === 0
-      ? '所有变量都观测到了，不需要枚举，直接查表。'
-      : '有 ' + r.k + ' 个变量没观测，枚举就是把这 2^' + r.k + ' 种取值组合全部加起来。' +
-        '每项要算 ' + BN.length + ' 个节点的联合概率，所以一共 ' + r.joints.toLocaleString() + ' 次乘法。' +
-        '<b>变量每多一个，计算量翻一倍</b>——这就是变量消元要解决的问题。';
-  }
-
-  function updateBN() {
-    infer();
-    paintBNNodes();
-    paintEvidence();
-    paintBars();
-    paintInferStats();
-  }
-
-  var PRESETS = {
-    none: {},
-    flu: { T: 1, K: 1, G: 1, H: 1 },
-    covid: { T: 1, K: 1, G: 1, M: 1 },
-    allergy: { T: 0, K: 0, R: 1 },
-    confuse: { T: 1, K: 1, R: 1 }
-  };
-
-  /* ================================================================
-     二、决策树
-     ================================================================ */
-
-  var FEATS = [
-    { k: 'T', name: '发热' }, { k: 'K', name: '咳嗽' }, { k: 'G', name: '乏力' },
-    { k: 'R', name: '流鼻涕' }, { k: 'H', name: '头痛' }
-  ];
-  var FNAME = {}; FEATS.forEach(function (f) { FNAME[f.k] = f.name; });
-
-  var ROWS = [
-    { T:1,K:1,G:1,R:0,H:1, y:'流感' }, { T:1,K:1,G:1,R:0,H:0, y:'流感' },
-    { T:1,K:1,G:1,R:1,H:1, y:'流感' }, { T:1,K:0,G:1,R:0,H:1, y:'流感' },
-    { T:1,K:1,G:1,R:0,H:1, y:'流感' }, { T:1,K:1,G:0,R:0,H:1, y:'流感' },
-    { T:1,K:1,G:1,R:0,H:0, y:'流感' }, { T:1,K:0,G:1,R:0,H:0, y:'流感' },
-
-    { T:0,K:1,G:0,R:1,H:0, y:'普通感冒' }, { T:0,K:1,G:0,R:1,H:1, y:'普通感冒' },
-    { T:0,K:1,G:0,R:0,H:0, y:'普通感冒' }, { T:0,K:1,G:0,R:1,H:0, y:'普通感冒' },
-    { T:0,K:0,G:0,R:1,H:0, y:'普通感冒' }, { T:0,K:1,G:0,R:1,H:0, y:'普通感冒' },
-    { T:0,K:1,G:0,R:1,H:1, y:'普通感冒' }, { T:0,K:1,G:0,R:0,H:0, y:'普通感冒' },
-
-    { T:0,K:0,G:0,R:1,H:0, y:'过敏' }, { T:0,K:0,G:0,R:1,H:1, y:'过敏' },
-    { T:0,K:1,G:0,R:1,H:0, y:'过敏' }, { T:0,K:0,G:0,R:1,H:0, y:'过敏' },
-    { T:0,K:0,G:0,R:1,H:0, y:'过敏' }, { T:1,K:0,G:0,R:1,H:0, y:'过敏' },
-    { T:0,K:0,G:0,R:1,H:1, y:'过敏' }, { T:0,K:0,G:0,R:1,H:0, y:'过敏' }
-  ];
-  var CLASSES = ['流感', '普通感冒', '过敏'];
-  var MAX_DEPTH = 4;
-
-  function countLabels(rows) {
-    var c = {};
-    rows.forEach(function (r) { c[r.y] = (c[r.y] || 0) + 1; });
-    return c;
-  }
-  function entropy(rows) {
-    var c = countLabels(rows), n = rows.length, h = 0;
-    for (var k in c) { var p = c[k] / n; if (p > 0) h -= p * Math.log2(p); }
-    return h;
-  }
-  function infoGain(rows, feat) {
-    var base = entropy(rows), n = rows.length, rest = 0;
-    [1, 0].forEach(function (v) {
-      var sub = rows.filter(function (r) { return r[feat] === v; });
-      if (sub.length) rest += (sub.length / n) * entropy(sub);
-    });
-    return base - rest;
-  }
-
-  function buildTree(rows, feats, depth) {
-    var c = countLabels(rows), labels = Object.keys(c);
-    if (labels.length === 1 || depth >= MAX_DEPTH || feats.length === 0) {
-      return { leaf: true, label: labels.sort(function (a, b) { return c[b] - c[a]; })[0], counts: c, n: rows.length };
-    }
-    var best = null, bestGain = -1;
-    feats.forEach(function (f) {
-      var g = infoGain(rows, f);
-      if (g > bestGain) { bestGain = g; best = f; }
-    });
-    if (bestGain <= 1e-9) {
-      return { leaf: true, label: labels.sort(function (a, b) { return c[b] - c[a]; })[0], counts: c, n: rows.length };
-    }
-    var rest = feats.filter(function (f) { return f !== best; });
-    var kids = [1, 0].map(function (v) {
-      var sub = rows.filter(function (r) { return r[best] === v; });
-      return { v: v, node: sub.length ? buildTree(sub, rest, depth + 1)
-                                       : { leaf: true, label: '未知', counts: {}, n: 0 } };
-    });
-    return { feat: best, gain: bestGain, kids: kids, n: rows.length };
-  }
-
-  var TREE = buildTree(ROWS, FEATS.map(function (f) { return f.k; }), 0);
-
-  var patient = { T: 0, K: 0, G: 0, R: 0, H: 0 };
-
-  function walk(node, vals) {
-    if (node.leaf) return { leaf: node, path: [] };
-    var v = vals[node.feat] ? 1 : 0;
-    var kid = node.kids.filter(function (k) { return k.v === v; })[0];
-    var sub = walk(kid.node, vals);
-    return { leaf: sub.leaf, path: [{ feat: node.feat, v: v }].concat(sub.path) };
-  }
-
-  function treeStats() {
-    var nodes = 0, leaves = 0, depth = 0;
-    (function rec(n, d) {
-      nodes++; depth = Math.max(depth, d);
-      if (n.leaf) { leaves++; return; }
-      n.kids.forEach(function (k) { rec(k.node, d + 1); });
-    })(TREE, 0);
-    var ok = 0;
-    ROWS.forEach(function (r) { if (walk(TREE, r).leaf.label === r.y) ok++; });
-    return { nodes: nodes, leaves: leaves, depth: depth, acc: ok / ROWS.length };
-  }
-
-  function drawTree() {
-    var host = document.getElementById('dt-svg');
-    var svg = el('svg', { viewBox: '0 0 1000 460', id: 'dtsvg' });
-    var leafW = 108, cursor = { x: 50 };
-    var all = [];
-
-    (function place(n, d) {
-      n.depth = d;
-      n.y = 52 + d * 96;
-      if (n.leaf) {
-        n.x = cursor.x + leafW / 2;
-        cursor.x += leafW;
-      } else {
-        var xs = n.kids.map(function (k) { return place(k.node, d + 1); });
-        n.x = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
-      }
-      all.push(n);
-      return n.x;
-    })(TREE, 0);
-
-    all.forEach(function (n, i) { n.key = 'n' + i; });
-
+    all.forEach(function (nd, i) { nd.key = 'n' + i; });
     var W = Math.max(1000, cursor.x + 40);
-    svg.setAttribute('viewBox', '0 0 ' + W + ' 460');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Math.max(460, 48 + (S.dtMetrics.depth + 1) * 92 + 40));
+    svg.style.width = '100%';
+    svg.style.maxHeight = 'none';
 
-    all.forEach(function (n) {
-      if (n.leaf) return;
-      n.kids.forEach(function (k, i) {
+    all.forEach(function (nd) {
+      if (nd.leaf) return;
+      nd.kids.forEach(function (k, i) {
         var c = k.node;
         svg.appendChild(el('line', {
-          x1: n.x, y1: n.y + 24, x2: c.x, y2: c.y - 24,
-          'class': 'dt-edge', 'data-to': n.key + '/' + i
+          x1: nd.x, y1: nd.y + 22, x2: c.x, y2: c.y - 22,
+          'class': 'dt-edge', 'data-to': nd.key + '/' + i
         }));
-        var lab = el('text', {
-          x: (n.x + c.x) / 2 + 8, y: (n.y + c.y) / 2 - 2,
-          'font-size': '11.5', fill: PAL.ink3, 'text-anchor': 'middle',
-          'data-elabel': n.key + '/' + i
-        });
-        lab.textContent = k.v ? '是' : '否';
-        svg.appendChild(lab);
+        svg.appendChild(el('text', {
+          x: (nd.x + c.x) / 2 + 8, y: (nd.y + c.y) / 2 - 2,
+          'font-size': '11', fill: PAL.ink3, 'text-anchor': 'middle'
+        })).textContent = dispV(k.v);
       });
     });
 
-    all.forEach(function (n) {
-      var g = el('g', { 'class': 'dt-node' + (n.leaf ? ' leaf' : ''), 'data-key': n.key });
-      g.appendChild(el('ellipse', { cx: n.x, cy: n.y, rx: n.leaf ? 48 : 40, ry: 23 }));
+    all.forEach(function (nd) {
+      var g = el('g', { 'class': 'dt-node' + (nd.leaf ? ' leaf' : ''), 'data-key': nd.key });
+      g.appendChild(el('ellipse', { cx: nd.x, cy: nd.y, rx: nd.leaf ? 50 : 44, ry: 22 }));
       var t = el('text', {
-        x: n.x, y: n.y + 4.5, 'text-anchor': 'middle', 'font-size': '12.5',
+        x: nd.x, y: nd.y + 4, 'text-anchor': 'middle', 'font-size': '11.5',
         'font-weight': '700', fill: PAL.ink
       });
-      t.textContent = n.leaf ? (n.label + (n.n ? ' (' + n.n + ')' : '')) : FNAME[n.feat];
-      if (t.textContent.length > 11) t.setAttribute('font-size', '11');
+      t.textContent = nd.leaf ? (nd.label + ' (' + nd.n + ')') : (nd.featName || nd.feat);
+      if (t.textContent.length > 10) t.setAttribute('font-size', '10.5');
       g.appendChild(t);
       svg.appendChild(g);
     });
@@ -627,124 +677,136 @@ svg{display:block;width:100%;height:auto;max-height:100%}
     host.appendChild(svg);
   }
 
-  function paintPatient() {
-    var box = document.getElementById('pt-chips');
-    var html = '';
-    FEATS.forEach(function (f) {
-      var v = patient[f.k];
-      html += '<button class="chip" data-f="' + f.k + '" style="cursor:pointer;border-color:' +
-              (v ? 'var(--accent)' : 'var(--line)') + '"><b>' + f.name + '</b>' +
-              (v ? '= 是' : '= 否') + '</button>';
-    });
-    box.innerHTML = html;
-    [].forEach.call(box.querySelectorAll('[data-f]'), function (b) {
-      b.onclick = function () {
-        var k = b.getAttribute('data-f');
-        patient[k] = patient[k] ? 0 : 1;
-        renderDT();
-      };
-    });
-  }
-
-  function renderDT() {
-    var res = walk(TREE, patient);
-    var svg = document.getElementById('dtsvg');
-
-    /* 高亮：沿路径逐段找节点和边 */
+  function highlight(nd, p) {
+    var svg = document.querySelector('#dt-host svg');
+    if (!svg) return;
     [].forEach.call(svg.querySelectorAll('.dt-node'), function (g) { g.classList.remove('on'); });
     [].forEach.call(svg.querySelectorAll('.dt-edge'), function (e) { e.classList.remove('on'); });
+    var node = nd, guard = 0;
+    while (!node.leaf && guard++ < 20) {
+      var f = S.dtFeats.filter(function (x) { return x.k === node.feat; })[0];
+      var v = f ? String(f.get(p)) : '';
+      var idx = -1;
+      for (var i = 0; i < node.kids.length; i++) if (String(node.kids[i].v) === v) { idx = i; break; }
+      if (idx < 0) break;
+      var g = svg.querySelector('.dt-node[data-key="' + node.key + '"]');
+      if (g) g.classList.add('on');
+      var e = svg.querySelector('.dt-edge[data-to="' + node.key + '/' + idx + '"]');
+      if (e) e.classList.add('on');
+      node = node.kids[idx].node;
+    }
+    var leafG = svg.querySelector('.dt-node[data-key="' + node.key + '"]');
+    if (leafG) leafG.classList.add('on');
+  }
 
-    var node = TREE;
-    res.path.forEach(function (step) {
-      var gi = node.kids.filter(function (k) { return k.v === step.v; })[0];
-      var ownerG = svg.querySelector('.dt-node[data-key="' + node.key + '"]');
-      if (ownerG) ownerG.classList.add('on');
-      var childG = svg.querySelector('.dt-node[data-key="' + gi.node.key + '"]');
-      if (childG) childG.classList.add('on');
-      var eg = svg.querySelector('.dt-edge[data-to="' + node.key + '/' + node.kids.indexOf(gi) + '"]');
-      if (eg) eg.classList.add('on');
-      node = gi.node;
-    });
+  function paintDTPanel() {
+    var c = S.cases[S.cur];
+    var res = walkTree(S.tree, c.p);
 
-    /* 规则 */
     if (!res.path.length) {
-      document.getElementById('dt-rule').innerHTML = '整棵树就是一个叶节点，直接判为 <b>' + res.leaf.label + '</b>。';
+      document.getElementById('dt-rule').innerHTML = '整棵树只有一个叶节点，直接判为 <b>' + res.leaf.label + '</b>。';
     } else {
       var conds = res.path.map(function (s) {
-        return '<span class="k">' + FNAME[s.feat] + '</span> = ' + (s.v ? '是' : '否');
+        return '<span class="k">' + s.feat + '</span> = ' + dispV(s.v);
       }).join(' AND ');
-      var dist = Object.keys(res.leaf.counts).map(function (c) {
-        return c + ' ' + res.leaf.counts[c] + ' 例';
-      }).join('，') || '无样本';
-      var conf = res.leaf.n ? Math.max.apply(null, Object.keys(res.leaf.counts).map(function (c) { return res.leaf.counts[c]; })) / res.leaf.n : 0;
-      var warn = (res.leaf.n > 0 && res.leaf.n < 3)
-        ? '　<span style="color:var(--warn)">只有 ' + res.leaf.n + ' 个样本支撑，很可能是过拟合</span>' : '';
+      var dist = Object.keys(res.leaf.counts).map(function (k) { return k + ' ' + res.leaf.counts[k]; }).join('，');
+      var conf = res.leaf.n ? Math.max.apply(null, Object.keys(res.leaf.counts).map(function (k) { return res.leaf.counts[k]; })) / res.leaf.n : 0;
+      var warn = res.leaf.n < 3 ? '　<span style="color:var(--warn)">只有 ' + res.leaf.n + ' 个样本，可能是过拟合</span>' : '';
       document.getElementById('dt-rule').innerHTML =
         '<b>IF</b> ' + conds + ' <b>THEN</b> ' + res.leaf.label + '<br>' +
-        '<span class="small">叶节点样本：' + dist + '　置信度 ' + (conf * 100).toFixed(0) + '%' + warn + '</span>';
+        '<span class="small">叶节点：' + dist + '　置信度 ' + (conf * 100).toFixed(0) + '%' +
+        '　金标准：' + c.p.y + (res.leaf.label === c.p.y ? ' ✓' : ' ✗') + warn + '</span>';
     }
 
-    /* 统计 */
-    var st = treeStats();
-    document.getElementById('dt-nodes').textContent = st.nodes;
-    document.getElementById('dt-depth').textContent = st.depth;
-    document.getElementById('dt-leaves').textContent = st.leaves;
-    document.getElementById('dt-acc').textContent = (st.acc * 100).toFixed(1) + '%';
-    document.getElementById('dt-rows').textContent = ROWS.length;
-  }
+    var m = S.dtMetrics;
+    document.getElementById('dt-metrics').innerHTML =
+      '<span class="small">训练准确率</span><b>' + (m.trainAcc * 100).toFixed(1) + '%</b>' +
+      '<span class="small">测试准确率</span><b>' + (m.acc * 100).toFixed(1) + '%</b>' +
+      '<span class="small">节点数</span><b>' + m.nodes + '</b>' +
+      '<span class="small">深度</span><b>' + m.depth + '</b>' +
+      '<span class="small">叶节点</span><b>' + m.leaves + '</b>' +
+      '<span class="small">训练 / 测试</span><b>' + m.nTrain + ' / ' + m.nTest + '</b>';
 
-  function paintGain() {
-    var feats = FEATS.map(function (f) { return f.k; });
-    var list = feats.map(function (k) { return { k: k, g: infoGain(ROWS, k) }; });
-    list.sort(function (a, b) { return b.g - a.g; });
-    var top = list[0].g;
-    var html = '<tr><th>特征</th><th>信息增益</th></tr>';
-    list.forEach(function (o) {
-      html += '<tr' + (o.g === top ? ' class="best"' : '') + '><td>' + FNAME[o.k] +
-              '</td><td>' + o.g.toFixed(4) + '</td></tr>';
+    var names = DIS.map(function (d) { return d.k; }).map(function (k) { return DIS_BY[k].n; });
+    var cm = '<tr><th>真 \\ 判</th>';
+    names.forEach(function (n) { cm += '<th>' + n.slice(0, 3) + '</th>'; });
+    cm += '</tr>';
+    names.forEach(function (a) {
+      cm += '<tr><th>' + a.slice(0, 3) + '</th>';
+      names.forEach(function (b) {
+        var v = m.cm[a][b];
+        cm += '<td' + (a === b && v ? ' class="hit"' : '') + '>' + (v || '') + '</td>';
+      });
+      cm += '</tr>';
     });
-    document.getElementById('dt-gain').innerHTML = html;
+    document.getElementById('dt-cm').innerHTML = cm;
+
+    var feats = featDefs();
+    var scored = feats.map(function (f) {
+      return { n: f.n, g: gainOf(S.train, f, function (p) { return p.y; }).gain };
+    }).sort(function (a, b) { return b.g - a.g; }).slice(0, 6);
+    var gh = '<tr><th>特征</th><th class="r">信息增益</th></tr>';
+    scored.forEach(function (o, i) {
+      gh += '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + o.n + '</td><td class="r">' + o.g.toFixed(4) + '</td></tr>';
+    });
+    document.getElementById('dt-gain').innerHTML = gh;
   }
 
-  /* ================================================================
-     三、装配
-     ================================================================ */
+  /* =====================================================
+     9. 总渲染 & 交互
+     ===================================================== */
+
+  function paintAll() {
+    paintCases('bn');
+    paintCases('dt');
+    paintCaseSymptoms();
+    paintPosterior();
+    paintCPT();
+    paintTree();
+    highlight(S.tree, S.cases[S.cur].p);
+    paintDTPanel();
+  }
 
   document.querySelector('.tabs').onclick = function (e) {
     var b = e.target.closest('[data-tab]');
     if (!b) return;
-    var tab = b.getAttribute('data-tab');
+    var t = b.getAttribute('data-tab');
     [].forEach.call(this.children, function (o) { o.classList.toggle('on', o === b); });
-    document.getElementById('stage-bn').hidden = tab !== 'bn';
-    document.getElementById('panel-bn').hidden = tab !== 'bn';
-    document.getElementById('stage-dt').hidden = tab !== 'dt';
-    document.getElementById('panel-dt').hidden = tab !== 'dt';
+    document.getElementById('bn-stage').hidden = t !== 'bn';
+    document.getElementById('bn-panel').hidden = t !== 'bn';
+    document.getElementById('dt-stage').hidden = t !== 'dt';
+    document.getElementById('dt-panel').hidden = t !== 'dt';
   };
 
-  [].forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
-    b.onclick = function () {
-      evidence = {};
-      var p = PRESETS[b.getAttribute('data-preset')] || {};
-      for (var k in p) evidence[k] = p[k];
-      updateBN();
-    };
-  });
+
+  document.getElementById('dt-depth').oninput = function (e) {
+    S.dtDepth = Number(e.target.value);
+    document.getElementById('v-depth').textContent = S.dtDepth;
+    trainDT(); paintTree(); highlight(S.tree, S.cases[S.cur].p); paintDTPanel();
+  };
+  document.getElementById('dt-leaf').oninput = function (e) {
+    S.dtLeaf = Number(e.target.value);
+    document.getElementById('v-leaf').textContent = S.dtLeaf;
+    trainDT(); paintTree(); highlight(S.tree, S.cases[S.cur].p); paintDTPanel();
+  };
+  document.getElementById('dt-topk').oninput = function (e) {
+    S.dtTopK = Number(e.target.value);
+    document.getElementById('v-topk').textContent = S.dtTopK === 0 ? '全部' : ('前 ' + S.dtTopK);
+    trainDT(); paintTree(); highlight(S.tree, S.cases[S.cur].p); paintDTPanel();
+  };
 
   document.getElementById('theme').onclick = function () {
     var cur = document.documentElement.getAttribute('data-theme');
     document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
-    readPal();
-    drawBN();
-    drawTree();
-    renderDT();
+    readPal(); paintAll();
   };
 
-  drawBN();
-  drawTree();
-  paintPatient();
-  paintGain();
-  renderDT();
-  [].forEach.call(document.querySelectorAll('[data-preset="none"]'), function (b) { b.click(); });
+  /* ---------- 启动 ---------- */
+  readPal();
+  loadData();
+  trainDT();
+  paintDatasetStat();
+  paintAll();
 })();
 </script>
 </body>
