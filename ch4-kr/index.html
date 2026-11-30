@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-os="mac">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章 · 知识表达与推理：医疗诊断实验 · 人工智能导论</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div id="shell">
+  <aside id="sidebar"></aside>
+  <div>
+    <header id="topbar"></header>
+    <main id="main">
+      <article>
+
+        <div style="margin-bottom:10px">
+          <span class="pill">第 4 章 · 知识表达与推理</span>
+        </div>
+
+        <h1>第 4 章 · 知识表达与推理：医疗诊断实验</h1>
+        <p class="lede">给一组「症状 + 人口学特征」，判断病人更可能是什么病，并且<b>说清楚凭什么是这个病</b>。两条路二选一：贝叶斯网络，或者决策树。核心算法必须自己写，不许调 pgmpy / sklearn 的推理或建树。</p>
+
+        <div class="callout tip" style="margin:0 0 18px">
+          <div class="ic">🩺</div>
+          <div class="bd"><span class="t">场景</span>
+            同一个病人：发热、咳嗽、乏力，嗅觉也没了。医生心里其实在做两件事——<b>这个症状组合更像哪种病</b>，以及<b>我凭哪几条依据这么判断</b>。前者是概率推理，后者是规则解释。这一章就是把这两件事各用一种知识表示做出来。</div>
+        </div>
+
+        <h2 id="做什么">一、这一章在做什么</h2>
+        <p>同一批病例，两种知识表示，二选一：</p>
+        <div class="tw">
+          <table>
+            <tr><th style="width:16%">路线</th><th style="width:28%">知识长什么样</th><th style="width:28%">推理是什么</th><th>输出</th></tr>
+            <tr><td><b>A · 贝叶斯网络</b></td><td>有向无环图 + 每个节点的条件概率表（CPT）</td><td>在观测证据下算后验概率</td><td>各疾病后验概率及排序</td></tr>
+            <tr><td><b>B · 决策树</b></td><td>一棵树，内部节点是症状/检查上的判定</td><td>从根节点一路判定到叶</td><td>分类结果 + 判定路径（IF-THEN 规则）</td></tr>
+          </table>
+        </div>
+        <p>两种方法都强调同一件事：<b>可解释、过程可追溯</b>。不是给个答案就完，要能说清「依据哪几条」。</p>
+
+        <h2 id="必做">二、必做要求（二选一）</h2>
+
+        <h3>选项 A · 贝叶斯网络推理</h3>
+        <ul>
+          <li><b>网络规模 15–30 个节点</b>：疾病 3–5 个、症状/检查 8–12 个、风险因素若干。</li>
+          <li>结构与 CPT 用<b>可读格式</b>（JSON / CSV）存，能列出每个节点的父节点集合、取值域、CPT。</li>
+          <li>自己实现<b>枚举法</b>或<b>变量消元</b>之一。<b>不许调用</b> pgmpy、bnlearn 的推理函数（读结构、解析数据可以）。</li>
+          <li>输出：后验概率排序 + 推理耗时。枚举要输出<b>枚举顺序与求和规模</b>；消元要输出<b>消元顺序与主要中间因子</b>。</li>
+          <li>要支持<b>多个证据同时观测</b>的联合查询，不能只支持单证据。</li>
+          <li><span class="muted small">选做：实现似然加权或吉布斯采样，与精确推理在同一病例上比估计值和耗时。</span></li>
+        </ul>
+
+        <h3>选项 B · 决策树</h3>
+        <ul>
+          <li>自己实现 ID3（信息增益）、C4.5（信息增益率）或 CART（基尼指数）之一，包括：分裂的评价与选择、递归建树与停止条件、<b>至少一种剪枝</b>（预剪枝或后剪枝）。</li>
+          <li><b>不许调用</b> <code>sklearn.tree.DecisionTreeClassifier</code> 建树、剪枝、预测（读数据、划分、算指标可以）。</li>
+          <li>连续特征（年龄）要离散化或做阈值划分，报告里说明做法。</li>
+          <li>输出：树结构（文本 / JSON / Graphviz）、叶节点类别分布、准确率、混淆矩阵、树规模（节点数 / 深度 / 叶数）、训练与推理耗时。</li>
+          <li>至少导出几条<b>「根到叶路径」转成的 IF-THEN 规则</b>，并统计覆盖样本数与置信度。</li>
+          <li><span class="muted small">选做：两种分裂准则对比，或代价敏感学习（误诊代价不同）。</span></li>
+        </ul>
+
+        <h2 id="数据">三、数据与知识库</h2>
+        <div class="tw">
+          <table>
+            <tr><th style="width:30%">资源</th><th style="width:10%">适用</th><th>说明</th></tr>
+            <tr><td><b>DDXPlus</b></td><td>A / B</td><td>127 万条合成病历，49 种病，200+ 症状二元特征，带年龄性别。两个选项都能用</td></tr>
+            <tr><td>Asia / CHILD / ALARM</td><td>A</td><td>经典教学网络。建议先用 Asia（8 节点）验证你的引擎算得对不对</td></tr>
+            <tr><td>bnlearn 仓库</td><td>A</td><td>提供网络结构与参数文件；推理引擎仍要自己写</td></tr>
+            <tr><td>PIMA 糖尿病 / UCI 心脏病</td><td>B</td><td>特征维度适中，适合决策树与可解释性分析</td></tr>
+          </table>
+        </div>
+        <p>选 3–5 种病 + 主要症状构成子集。决策树必须先划分训练集 / 测试集并记录随机种子。再从测试集里抽 <b>8–10 个病例</b>作为推理输入，要覆盖三种情形：</p>
+        <ul>
+          <li><b>典型病例</b>：该病的标志性症状齐全</li>
+          <li><b>非典型病例</b>：症状部分缺失或表现轻微</li>
+          <li><b>混淆病例</b>：至少 1 组，两种病的症状高度重叠</li>
+        </ul>
+
+        <h2 id="展示">四、要展示什么</h2>
+        <ul>
+          <li>至少 8 个测试病例的输出，并和金标准对照。</li>
+          <li>至少 <b>2 个病例的完整推理路径</b>：
+            <br>A —— 证据节点及取值、查询变量、未观测变量、枚举求和过程或消元顺序与中间因子、最终后验；
+            <br>B —— 根到叶的完整判定路径、路径上每个分裂条件的取值、叶节点类别分布、由该路径转成的 IF-THEN 规则。</li>
+          <li>可视化：A 画网络结构图并标出证据与后验变化；B 画树结构并高亮判定路径、附规则表。</li>
+        </ul>
+
+        <h2 id="提交">五、提交与评分</h2>
+        <div class="tw">
+          <table>
+            <tr><th style="width:40%">维度</th><th style="width:12%">权重</th><th>看什么</th></tr>
+            <tr><td>核心算法实现正确性</td><td><b>30</b></td><td>枚举/消元或分裂/建树/剪枝逻辑正确，多证据查询正确，边界处理得当</td></tr>
+            <tr><td>知识表示与建模质量</td><td><b>20</b></td><td>网络规模与节点设置合理、CPT 显式可溯源；或特征处理合理、树规模可控、规则可读</td></tr>
+            <tr><td>测试与推理路径展示</td><td><b>20</b></td><td>病例覆盖典型/非典型/混淆；输出与金标准对照清晰；至少 2 条路径完整可读</td></tr>
+            <tr><td>知识表示与推理分析</td><td><b>20</b></td><td>对假设、参数依赖、可解释性、复杂度有实质讨论，且结合具体病例</td></tr>
+            <tr><td>报告与协作</td><td><b>10</b></td><td>结构完整、引用规范、分工真实</td></tr>
+          </table>
+        </div>
+        <p><b>提交</b>：第十七周前交到超星泛雅平台。每人一份实验报告（中文，导出 PDF，建议 ≤ 9 页），组长另交代码包到 <code>2050673415@qq.com</code>。选做内容最多加 5 分，总分不超过 100。</p>
+
+        <h2 id="坑">六、几个常见坑</h2>
+        <div class="tw">
+          <table>
+            <tr><th style="width:34%">问题</th><th>怎么办</th></tr>
+            <tr><td>二选一之后，还要懂另一种吗？</td><td>不用实现另一种，但「分析」那 20 分要讨论所选方法的局限——这就自然要拿另一种来比。</td></tr>
+            <tr><td>节点数一定要 15–30？</td><td>建议值。可以先用 Asia（8 节点）把你的推理引擎验证对，再另建 15–30 节点的网络当主实验。</td></tr>
+            <tr><td>CPT 从哪来？</td><td>优先从 DDXPlus 的症状频率统计估计；也可参考 CHILD / ALARM 的公开参数，或按文献设定并说明依据。CPT 必须在配置文件里显式列出。</td></tr>
+            <tr><td>200 多个症状，树会不会太深？</td><td>做特征选择或维度控制，再加深度上限 / 叶最小样本数 / 剪枝。报告里讨论「特征数—树规模—可解释性」的权衡。</td></tr>
+            <tr><td>结果和金标准对不上？</td><td>先查参数和输入对不对，再查实现和设计是否一致。如果实现没问题，<b>如实分析原因</b>——CPT 偏差、网络漏了症状、树过拟合、病例本身在类别边界上——这本身就是有价值的分析。</td></tr>
+            <tr><td>sklearn 能用吗？</td><td>能读数据、划分、算混淆矩阵和准确率。<b>不能</b>用它建树、剪枝、预测。</td></tr>
+          </table>
+        </div>
+
+        <div class="callout danger" style="margin:18px 0 0">
+          <div class="ic">⚠️</div>
+          <div class="bd"><span class="t">医学伦理声明（报告和程序输出里都要有）</span>
+            本实验实现的推理 / 分类系统仅用于教学目的，<b>不构成任何形式的医疗建议或临床决策依据</b>。使用真实或合成患者数据时，需说明数据来源许可与隐私保护情况。合成数据不能声称具有临床有效性。</div>
+        </div>
+
+        <h2 id="动手">七、动手</h2>
+        <p>下面这个 playground 把两条路线都做成了可以点的——不用先会写代码，就能看见「证据怎么影响后验」「树是怎么从数据长出来的」：</p>
+        <ul>
+          <li><b>贝叶斯网络</b>：13 个节点的医疗网络，点任意节点加证据，实时算四个疾病的后验，并显示枚举规模与耗时。</li>
+          <li><b>决策树</b>：24 个病例，ID3 现场建树，点症状看判定路径被高亮，并自动生成 IF-THEN 规则。</li>
+        </ul>
+
+        <div class="labcta">
+          <div class="bd">
+            <b>▶ 打开 playground</b>
+            <span>贝叶斯网络推理 + 决策树，两边都能实时改证据、看路径。</span>
+          </div>
+          <a class="btn" href="playground.html">打开 playground →</a>
+        </div>
+
+      </article>
+      <nav id="pager"></nav>
+    </main>
+  </div>
+  <aside id="toc"></aside>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

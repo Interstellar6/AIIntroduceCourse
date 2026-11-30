@@ -11,36 +11,44 @@
 
   var NAV = [
     { group: '开始', items: [
-      { f: 'index.html',        t: '这份手册怎么用' },
-      { f: 'c-vibe.html',       t: '先说说 vibe coding' }
+      { f: 'index.html',              t: '这份手册怎么用' },
+      { f: 'ch1-llm/c-vibe.html',     t: '先说说 vibe coding' }
     ]},
     { ch: 1, group: '第 1 章 · 大模型与智能体 · 原理', items: [
-      { f: 'c-agent.html',      n: '1.1',  t: '模型与 Agent' },
-      { f: 'c-prompt.html',     n: '1.2',  t: '怎么跟 Agent 说话' },
-      { f: 'c-session.html',    n: '1.3',  t: '会话与上下文' },
-      { f: 'c-paradigms.html',  n: '1.4',  t: '三种经典范式' },
-      { f: 'c-loop.html',       n: '1.5',  t: 'Agent 循环' },
-      { f: 'c-harness.html',    n: '1.6',  t: 'Harness：模型怎么变成产品' },
-      { f: 'c-skills.html',     n: '1.7',  t: '怎么用 Skill' },
-      { f: 'c-tools.html',      n: '1.8',  t: '工具地图与怎么选' }
+      { f: 'ch1-llm/c-agent.html',      n: '1.1',  t: '模型与 Agent' },
+      { f: 'ch1-llm/c-prompt.html',     n: '1.2',  t: '怎么跟 Agent 说话' },
+      { f: 'ch1-llm/c-session.html',    n: '1.3',  t: '会话与上下文' },
+      { f: 'ch1-llm/c-paradigms.html',  n: '1.4',  t: '三种经典范式' },
+      { f: 'ch1-llm/c-loop.html',       n: '1.5',  t: 'Agent 循环' },
+      { f: 'ch1-llm/c-harness.html',    n: '1.6',  t: 'Harness：模型怎么变成产品' },
+      { f: 'ch1-llm/c-skills.html',     n: '1.7',  t: '怎么用 Skill' },
+      { f: 'ch1-llm/c-tools.html',      n: '1.8',  t: '工具地图与怎么选' }
     ]},
     { ch: 1, group: '第 1 章 · 大模型与智能体 · 动手', items: [
-      { f: 'api.html',          n: '1.9',  t: '拿到你的 API Key' },
-      { f: 'node.html',         n: '1.10', t: '安装 Node.js' },
-      { f: 'dsh.html',          n: '1.11', t: 'DeepSeek Harness' },
-      { f: 'claude-code.html',  n: '1.12', t: 'Claude Code' },
-      { f: 'codex.html',        n: '1.13', t: 'Codex' },
-      { f: 'cc-switch.html',    n: '1.14', t: 'cc-switch' }
+      { f: 'ch1-llm/api.html',          n: '1.9',  t: '拿到你的 API Key' },
+      { f: 'ch1-llm/node.html',         n: '1.10', t: '安装 Node.js' },
+      { f: 'ch1-llm/dsh.html',          n: '1.11', t: 'DeepSeek Harness' },
+      { f: 'ch1-llm/claude-code.html',  n: '1.12', t: 'Claude Code' },
+      { f: 'ch1-llm/codex.html',        n: '1.13', t: 'Codex' },
+      { f: 'ch1-llm/cc-switch.html',    n: '1.14', t: 'cc-switch' }
     ]},
     { ch: 2, group: '第 2 章 · 遗传算法', items: [
-      { f: 'ga/index.html',     t: '遗传算法求解 TSP · 课堂任务' }
+      { f: 'ch2-ga/index.html',         n: '2.1',  t: '遗传算法求解 TSP · 课堂任务' }
+    ]},
+    { ch: 3, group: '第 3 章 · 图搜索与问题求解', items: [
+      { f: 'ch3-search/theory.html',    n: '3.1',  t: '原理与扩展' },
+      { f: 'ch3-search/index.html',     n: '3.2',  t: '搜索可视化器' }
+    ]},
+    { ch: 4, group: '第 4 章 · 知识表达与推理', items: [
+      { f: 'ch4-kr/index.html',         n: '4.1',  t: '实验说明 · 知识建模' },
+      { f: 'ch4-kr/playground.html',    n: '4.2',  t: '贝叶斯网络 / 决策树 playground' }
     ]},
     { group: '其他', items: [
-      { f: 'relay.html',        t: '想用别的模型' },
-      { f: 'tasks.html',        t: '练习任务' }
+      { f: 'misc/relay.html',           t: '想用别的模型' },
+      { f: 'misc/tasks.html',           t: '练习任务' }
     ]},
     { group: '帮助', items: [
-      { f: 'help.html',         t: '排错 · 术语 · 速查' }
+      { f: 'misc/help.html',            t: '排错 · 术语 · 速查' }
     ]}
   ];
   var FLAT = [];
@@ -201,7 +209,7 @@
               '<button type="button" class="navtoggle" data-nav="collapse">全部折叠</button>' +
             '</div>' +
             '<a class="brand" href="' + url('index.html') + '"><b>人工智能导论 · 实操手册</b>' +
-            '<span>从大模型到遗传算法</span></a><nav>';
+            '<span>从大模型到知识表达</span></a><nav>';
 
     NAV.forEach(function (g, gi) {
       // 当前页所属章节之外的组不渲染（第一章的 14 条不再混进第 2 章的侧栏）
