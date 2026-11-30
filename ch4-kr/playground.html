@@ -126,6 +126,13 @@ a{color:var(--accent);text-decoration:none}
   border-radius:6px;padding:3px 6px;font-size:12px}
 .agerow .btn{padding:3px 10px;border-radius:6px;font-size:12px}
 .hint{font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink4);font-size:10.5px}
+.guide{background:var(--accent-soft);border:1px solid var(--accent);border-radius:9px;
+  padding:9px 11px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+.guide b{color:var(--accent)}
+.guide .n{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;
+  border-radius:50%;background:var(--accent);color:#04121f;font-weight:800;font-size:10.5px;margin-right:4px}
+@keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.55)}50%{box-shadow:0 0 0 6px rgba(56,189,248,0)}}
+.evbtn.pulse{border-color:var(--accent);animation:pulseRing 1.5s infinite}
 
 /* 规则 */
 .rule{background:var(--bg3);border:1px solid var(--line);border-left:3px solid var(--accent);
@@ -198,14 +205,17 @@ svg{display:block}
 
   <aside class="panel" id="bn-panel">
     <div class="blk">
-      <h3>测试病例（10 个）· 点一下载入</h3>
-      <div class="cases" id="cases-bn"></div>
+      <div class="guide">
+        <span class="n">1</span>下面的症状<b>点一下就变「是」</b>，再点变「否」，再点回到「未知」。<br>
+        <span class="n">2</span>看<b>下面</b>的概率条怎么动——同一个症状，有它和没它，结论可能完全反过来。<br>
+        <span class="n">3</span>想从现成病例开始，滚到最下面点「测试病例」。
+      </div>
     </div>
     <div class="blk">
-      <h3>证据 <span class="hint">点一下：未知 → 是 → 否</span>
+      <h3>证据（16 个）<span class="hint">点一下：未知 → 是 → 否</span>
         <button class="btn" id="evclear-bn" style="float:right;padding:2px 8px;font-size:11px">清空</button></h3>
       <div class="evgrid" id="evgrid-bn"></div>
-      <p class="small" style="margin:8px 0 0">没观测的症状就留「未知」，它会在求和里被消掉，不影响后验。</p>
+      <p class="small" style="margin:8px 0 0">没观测的症状留「未知」，它会在求和里被消掉，不影响后验。</p>
     </div>
     <div class="blk">
       <h3>后验概率 P(疾病 | 证据)</h3>
@@ -216,9 +226,12 @@ svg{display:block}
       <h3>怎么算出来的</h3>
       <table class="tb" id="calc-bn"></table>
       <p class="small" style="margin:7px 0 0">
-        结构是「疾病 → 症状」的一棵树。有 <b>k</b> 个症状没观测，按枚举法要把它们 2^k 种取值全加起来；
-        但每个未观测症状在求和时都贡献 1，所以结果就等于右边的闭式乘法。
+        结构是「疾病 → 症状」的一棵树。未观测的症状在求和时对每个疾病都贡献 1，所以枚举法化简成右边的乘法。
       </p>
+    </div>
+    <div class="blk">
+      <h3>测试病例（10 个）<span class="hint">点一下载入</span></h3>
+      <div class="cases" id="cases-bn"></div>
     </div>
   </aside>
 
@@ -229,11 +242,14 @@ svg{display:block}
 
   <aside class="panel" id="dt-panel" hidden>
     <div class="blk">
-      <h3>测试病例（10 个）· 点一下载入</h3>
-      <div class="cases" id="cases-dt"></div>
+      <div class="guide">
+        <span class="n">1</span>和贝叶斯网络<b>共用同一份证据</b>——在那边点完切过来，这里已经是同一套。<br>
+        <span class="n">2</span>改任意证据，左边树上<b>从根到叶的路径会重新高亮</b>，下面的 IF-THEN 规则同步重算。<br>
+        <span class="n">3</span>拖「最大深度」「叶最小样本」看树怎么变简单/变复杂。
+      </div>
     </div>
     <div class="blk">
-      <h3>证据 <span class="hint">点一下切换 是 / 否</span>
+      <h3>证据（16 个）<span class="hint">点一下切换 是 / 否</span>
         <button class="btn" id="evclear-dt" style="float:right;padding:2px 8px;font-size:11px">清空</button></h3>
       <div class="evgrid" id="evgrid-dt"></div>
       <div class="agerow">
@@ -247,7 +263,7 @@ svg{display:block}
       <div class="rule" id="dt-rule">—</div>
     </div>
     <div class="blk">
-      <h3>训练 / 测试</h3>
+      <h3>训练参数</h3>
       <div class="ctl">
         <label><span>最大深度</span><b id="v-depth">4</b></label>
         <input type="range" id="dt-depth" min="2" max="7" value="4">
@@ -271,6 +287,10 @@ svg{display:block}
     <div class="blk">
       <h3>根节点为什么选它</h3>
       <table class="tb" id="dt-gain"></table>
+    </div>
+    <div class="blk">
+      <h3>测试病例（10 个）<span class="hint">点一下载入</span></h3>
+      <div class="cases" id="cases-dt"></div>
     </div>
   </aside>
 </div>
@@ -611,9 +631,11 @@ svg{display:block}
       var box = document.getElementById('evgrid-' + which);
       if (!box) return;
       var html = '';
+      var hinted = false;
       SYM.forEach(function (s) {
         var v = S.ev[s.k];
         var cls = v === undefined ? '' : (v ? ' yes' : ' no');
+        if (!S.touched && !hinted && v === undefined) { cls += ' pulse'; hinted = true; }
         html += '<button class="evbtn' + cls + '" data-k="' + s.k + '">' +
                 '<span>' + s.n + '</span><span class="st">' + EV_STATE(v) + '</span></button>';
       });
@@ -623,6 +645,7 @@ svg{display:block}
           var k = b.getAttribute('data-k');
           var cur = S.ev[k];
           S.ev[k] = cur === undefined ? 1 : (cur === 1 ? 0 : undefined);
+          S.touched = true;
           paintAll();
         };
       });
@@ -901,7 +924,7 @@ svg{display:block}
 
   /* ---------- 启动 ---------- */
   readPal();
-  S.ev = {}; S.age = 40; S.sex = '男'; S.loadedCase = null;
+  S.ev = {}; S.age = 40; S.sex = '男'; S.loadedCase = null; S.touched = false;
   loadData();
   trainDT();
   paintDatasetStat();
