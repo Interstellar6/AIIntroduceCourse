@@ -58,11 +58,6 @@
      注意：Cloudflare 的 assets 用 auto-trailing-slash，会把 /c-loop.html 307 跳到 /c-loop，
      所以 location 最后一段可能没有 .html，必须归一化后再跟 NAV 比对，
      否则 curIdx 会变成 -1 —— 侧栏就没有当前项高亮，上下页按钮也会双双变空。 */
-  var here = (function (path) {
-    var last = decodeURIComponent(path.split('/').pop() || '');
-    last = last.replace(/\.html?$/i, '');
-    return last ? last + '.html' : 'index.html';
-  })(location.pathname);
   /* NAV 里的 f 是「从站点根算起」的路径（第 2 章在 ga/ 下）。
      全站文件名唯一，所以先用文件名定位当前项，再由它推出：
        ROOT   从当前页回到站点根的相对前缀（'' 或 '../'）
@@ -77,6 +72,9 @@
     if (locStem === f || locStem.slice(-(f.length + 1)) === '/' + f) curIdx = i;
   });
   var cur = curIdx >= 0 ? FLAT[curIdx] : FLAT[0];
+  /* 当前页在 NAV 里的完整路径。不能只看文件名——根目录、ch2-ga/、ch3-search/、ch4-kr/
+     下面都有 index.html，只看文件名会把高亮错放到首页。 */
+  var here = cur.f;
   var ROOT = '';
   if (curIdx >= 0) {
     var segs = FLAT[curIdx].f.split('/');
@@ -212,13 +210,13 @@
             '<span>从大模型到知识表达</span></a><nav>';
 
     NAV.forEach(function (g, gi) {
-      // 当前页所属章节之外的组不渲染（第一章的 14 条不再混进第 2 章的侧栏）
-      if (curCh && g.ch && g.ch !== curCh) return;
       // 当前页在不在这组里？在的话强制展开
       var holdsCurrent = g.items.some(function (it) { return it.f === here; });
       var isCollapsed = !holdsCurrent && collapsed.indexOf(g.group) >= 0;
 
-      h += '<div class="grp' + (isCollapsed ? ' collapsed' : '') + '" data-group="' + gi + '"' +
+      var inCurCh = g.ch && g.ch === curCh && !holdsCurrent;
+      h += '<div class="grp' + (isCollapsed ? ' collapsed' : '') + (inCurCh ? ' cur-ch' : '') +
+           '" data-group="' + gi + '"' +
            ' role="button" tabindex="0" aria-expanded="' + (isCollapsed ? 'false' : 'true') + '">' +
            '<span class="caret" aria-hidden="true">▾</span>' +
            '<span class="gt">' + g.group + '</span></div>';
@@ -233,24 +231,17 @@
       h += '</div>';
     });
 
-    /* 跨章入口：本页侧栏只显示本章，其余章节在这里列出 */
-    if (curCh) {
-      var others = [];
-      NAV.forEach(function (g) { if (g.ch && g.ch !== curCh && g.items[0]) others.push(g); });
-      var seen = {};
-      others = others.filter(function (g) { if (seen[g.ch]) return false; seen[g.ch] = 1; return true; });
-      if (others.length) {
-        h += '<div class="chswitch-wrap">';
-        others.forEach(function (g) {
-          h += '<div class="grp chswitch" data-href="' + url(g.items[0].f) + '"' +
-               ' role="button" tabindex="0"><span class="gt">' + g.group.replace(' · ', ' · ').split(' · 动手')[0] +
-               '</span><span class="caret" aria-hidden="true">→</span></div>';
-        });
-        h += '</div>';
-      }
-    }
-
     sb.innerHTML = h + '</nav>';
+
+    /* 目录较长，进页面时把当前条目滚进可视区（只滚侧栏，不动正文） */
+    (function revealCurrent() {
+      var on = sb.querySelector('a.on');
+      if (!on) return;
+      var r = on.getBoundingClientRect(), sr = sb.getBoundingClientRect();
+      if (r.top < sr.top + 8 || r.bottom > sr.bottom - 8) {
+        sb.scrollTop += (r.top - sr.top) - Math.min(160, sr.height * 0.3);
+      }
+    })();
 
     /* --- 折叠交互 --- */
     function apply(group, on) {

@@ -108,6 +108,8 @@ body.has-toc #shell{grid-template-columns:var(--sidebar-w) minmax(0,1fr) var(--t
 #sidebar .brand span{font-size:12.5px;color:var(--ink-3)}
 #sidebar nav{display:flex;flex-direction:column;gap:2px}
 /* 分组标题本身就是折叠按钮 */
+#sidebar .grp.cur-ch .gt{color:var(--blue-d);font-weight:700}
+#sidebar .grp.cur-ch .caret{color:var(--blue-d)}
 #sidebar .grp{
   display:flex;align-items:center;gap:6px;margin:16px 6px 6px;padding:4px 4px;
   font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
