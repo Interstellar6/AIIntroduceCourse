@@ -10,7 +10,7 @@
   --line:#243049; --line2:#1b2437;
   --ink:#e8eefb; --ink2:#a8b4cc; --ink3:#6f7d99; --ink4:#4c5875;
   --accent:#38bdf8; --accent-d:#0284c7; --accent-soft:#0c2a3f;
-  --good:#34d399; --bad:#f87171; --warn:#fbbf24;
+  --good:#34d399; --bad:#f87171; --warn:#fbbf24; --purple:#c792ea;
   --radius:10px;
   --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
 }
@@ -24,7 +24,7 @@ html[data-theme="light"]{
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;cursor:pointer}
 a{color:var(--accent);text-decoration:none}
@@ -38,81 +38,50 @@ a{color:var(--accent);text-decoration:none}
   padding:5px 11px;border-radius:8px;font-size:12.5px}
 .hd a:hover,.hd button:hover{border-color:var(--accent);color:var(--ink)}
 
-/* 数据集工具条 */
-.dsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 16px;
-  background:var(--bg3);border-bottom:1px solid var(--line);flex:0 0 auto;font-size:12.5px}
-.dsbar .f{display:flex;align-items:center;gap:6px}
-.dsbar .lb{color:var(--ink4)}
-.dsbar input[type=number]{width:64px;background:var(--bg2);border:1px solid var(--line);
-  color:var(--ink);border-radius:6px;padding:3px 6px;font-size:12.5px}
-.dsbar select{background:var(--bg2);border:1px solid var(--line);color:var(--ink);
-  border-radius:6px;padding:3px 6px;font-size:12.5px}
-.dsbar .btn{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);
-  padding:5px 12px;border-radius:8px;font-weight:600}
-.dsbar .stat{color:var(--ink3);font-variant-numeric:tabular-nums}
-.dsbar .stat b{color:var(--ink)}
-.dchip{background:var(--bg2);border:1px solid var(--line);color:var(--ink3);
-  padding:3px 9px;border-radius:20px;font-size:12px}
-.dchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.dsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:7px 16px;
+  background:var(--bg3);border-bottom:1px solid var(--line);flex:0 0 auto;font-size:12px;color:var(--ink3)}
 .dsbar .src{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);
-  padding:2px 9px;border-radius:20px;font-weight:700;font-size:12px}
-.dsbar .src b{font-weight:800}
-.dsbar .note{color:var(--ink4);font-size:11.5px}
+  padding:2px 9px;border-radius:20px;font-weight:700;font-size:11.5px}
+.dsbar b{color:var(--ink)}
 
 .tabs{display:flex;gap:6px;padding:7px 16px;background:var(--bg2);border-bottom:1px solid var(--line);flex:0 0 auto}
 .tabs button{background:var(--bg3);border:1px solid var(--line);color:var(--ink3);
   padding:6px 16px;border-radius:9px;font-size:13px}
 .tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 
-.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
-.stage{min-height:0;overflow:auto;padding:12px;background:var(--bg)}
+.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 372px;min-height:0}
+.lesson{min-height:0;overflow-y:auto;padding:16px 22px 60px;background:var(--bg)}
 .panel{min-height:0;overflow-y:auto;background:var(--bg2);border-left:1px solid var(--line)}
 .blk{padding:10px 13px;border-bottom:1px solid var(--line2)}
 .blk h3{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);font-weight:700}
-.small{font-size:12px;color:var(--ink3);line-height:1.6}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--ink3);line-height:1.65}
 
-/* 病例列表 */
-.cases{display:grid;gap:5px}
-.case{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;
-  background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12.5px}
-.case:hover{border-color:var(--accent-d)}
-.case.on{border-color:var(--accent);background:var(--accent-soft)}
-.case .tag{font-size:10.5px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--ink3)}
-.case .tag.typ{color:var(--good);border-color:var(--good)}
-.case .tag.atp{color:var(--warn);border-color:var(--warn)}
-.case .tag.cfx{color:var(--bad);border-color:var(--bad)}
-.case .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.case .rt{color:var(--ink4);font-variant-numeric:tabular-nums;font-size:11.5px}
+/* ---- 教学步骤 ---- */
+.intro{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;
+  padding:12px 14px;margin-bottom:20px;font-size:13px;line-height:1.75;color:var(--ink2)}
+.intro b{color:var(--accent)}
+.intro ol{margin:8px 0 0;padding-left:20px}
+.step{margin:0 0 26px;padding-top:6px}
+.step-hd{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.step-hd .num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);
+  color:#04121f;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.step-hd h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+.step p.lead{margin:0 0 10px;font-size:13px;color:var(--ink2);line-height:1.75}
+.duo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
+.box{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg2)}
+.box-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:5px 10px;font-size:11px;color:var(--ink4);background:var(--bg3);border-bottom:1px solid var(--line)}
+.box-hd b{color:var(--ink3);font-weight:600}
+.box pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;
+  line-height:1.65;color:var(--ink2);background:var(--bg2)}
+.box.out pre{color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.codebox .k{color:var(--purple)}
+.codebox .s{color:#a5e844}
+.codebox .c{color:#5f7e97;font-style:italic}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:9px;border:1px solid var(--line);color:var(--ink4)}
+.tag.live{color:var(--good);border-color:var(--good)}
 
-/* 证据 */
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{background:var(--bg3);border:1px solid var(--line);color:var(--ink2);
-  padding:3px 8px;border-radius:14px;font-size:11.5px}
-.chip.hit{border-color:var(--bad);color:var(--bad)}
-.chip.miss{opacity:.4}
-
-/* 后验条 */
-.bars{display:grid;gap:6px}
-.bar-row{display:grid;grid-template-columns:76px 1fr 54px;gap:8px;align-items:center;font-size:12.5px}
-.bar-row .nm{color:var(--ink2)}
-.bar{height:12px;background:var(--bg3);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .25s}
-.bar-row.top .bar i{background:var(--good)}
-.bar-row .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3)}
-.bar-row.top .vl{color:var(--good);font-weight:700}
-
-/* 表格 */
-.tb{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
-.tb th{color:var(--ink4);font-weight:600;text-align:left;padding:3px 5px;border-bottom:1px solid var(--line)}
-.tb td{padding:2.5px 5px;color:var(--ink2);border-bottom:1px solid var(--line2)}
-.tb tr:last-child td{border-bottom:0}
-.tb .r{text-align:right}
-.tb tr.best td{color:var(--good);font-weight:700}
-.cm td,.cm th{text-align:center;padding:3px 4px;font-size:11px}
-.cm th:first-child{text-align:left}
-.cm td.hit{background:var(--accent-soft);color:var(--accent);font-weight:700}
-
+/* ---- 通用控件 ---- */
 .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .evbtn{display:flex;justify-content:space-between;align-items:center;gap:6px;
   background:var(--bg3);border:1px solid var(--line);color:var(--ink3);
@@ -121,34 +90,59 @@ a{color:var(--accent);text-decoration:none}
 .evbtn.yes{border-color:var(--bad);color:var(--bad);background:rgba(248,113,113,.10);font-weight:600}
 .evbtn.no{border-color:var(--accent-d);color:var(--accent);background:rgba(56,189,248,.10);font-weight:600}
 .evbtn .st{font-size:10.5px;opacity:.75}
-.agerow{display:flex;gap:14px;align-items:center;margin-top:9px;font-size:12px;color:var(--ink3)}
-.agerow input{width:62px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);
-  border-radius:6px;padding:3px 6px;font-size:12px}
-.agerow .btn{padding:3px 10px;border-radius:6px;font-size:12px}
-.hint{font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink4);font-size:10.5px}
-.guide{background:var(--accent-soft);border:1px solid var(--accent);border-radius:9px;
-  padding:9px 11px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
-.guide b{color:var(--accent)}
-.guide .n{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;
-  border-radius:50%;background:var(--accent);color:#04121f;font-weight:800;font-size:10.5px;margin-right:4px}
 @keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.55)}50%{box-shadow:0 0 0 6px rgba(56,189,248,0)}}
 .evbtn.pulse{border-color:var(--accent);animation:pulseRing 1.5s infinite}
+.btn{background:var(--bg3);border:1px solid var(--line);color:var(--ink2);
+  padding:5px 10px;border-radius:7px;font-size:12px}
+.btn:hover{border-color:var(--accent-d);color:var(--ink)}
+.agerow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink3)}
+.agerow input{width:60px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);
+  border-radius:6px;padding:3px 6px;font-size:12px}
+.cases{display:grid;gap:5px}
+.case{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;
+  background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:5px 8px;cursor:pointer;font-size:12px}
+.case:hover{border-color:var(--accent-d)}
+.case.on{border-color:var(--accent);background:var(--accent-soft)}
+.case .tg{font-size:10px;padding:1px 5px;border-radius:9px;border:1px solid var(--line);color:var(--ink3)}
+.case .tg.typ{color:var(--good);border-color:var(--good)}
+.case .tg.atp{color:var(--warn);border-color:var(--warn)}
+.case .tg.cfx{color:var(--bad);border-color:var(--bad)}
+.case .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case .rt{color:var(--ink4);font-size:11px;font-variant-numeric:tabular-nums}
 
-/* 规则 */
+/* ---- 概率条 ---- */
+.bars{display:grid;gap:6px}
+.bar-row{display:grid;grid-template-columns:84px 1fr 54px;gap:8px;align-items:center;font-size:12.5px}
+.bar-row .nm{color:var(--ink2)}
+.bar{height:12px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .25s}
+.bar-row.top .bar i{background:var(--good)}
+.bar-row .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3)}
+.bar-row.top .vl{color:var(--good);font-weight:700}
+
+/* ---- 表格 / 规则 ---- */
+.tb{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.tb th{color:var(--ink4);font-weight:600;text-align:left;padding:3px 5px;border-bottom:1px solid var(--line)}
+.tb td{padding:2.5px 5px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.tb tr:last-child td{border-bottom:0}
+.tb .r{text-align:right}
+.tb tr.best td{color:var(--good);font-weight:700}
+.cm td,.cm th{text-align:center;padding:2.5px 3px;font-size:10.5px}
+.cm th:first-child{text-align:left}
+.cm td.hit{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .rule{background:var(--bg3);border:1px solid var(--line);border-left:3px solid var(--accent);
-  border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+  border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
 .rule b{color:var(--ink)}
 .rule .k{color:var(--accent)}
 
-/* CPT 热力图 */
-.cpt{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px}
-.cpt th{color:var(--ink3);font-weight:600;font-size:11px;padding:2px 3px;text-align:center}
-.cpt th.rowh{text-align:left;white-space:nowrap;padding-right:6px}
-.cpt td{width:54px;height:22px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* ---- CPT 热力图 ---- */
+.cpt{width:100%;border-collapse:separate;border-spacing:2px;font-size:10.5px}
+.cpt th{color:var(--ink3);font-weight:600;font-size:10.5px;padding:2px;text-align:center}
+.cpt th.rowh{text-align:left;white-space:nowrap;padding-right:5px}
+.cpt td{text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;color:var(--ink);padding:3px 2px}
 .cpt td.lo{color:var(--ink4)}
 
-/* 树 */
-svg{display:block}
+/* ---- 树 ---- */
 .dt-edge{stroke:var(--line);stroke-width:1.8;fill:none}
 .dt-edge.on{stroke:var(--accent);stroke-width:3.2}
 .dt-node ellipse{stroke:var(--line);stroke-width:1.8;fill:var(--bg2)}
@@ -156,15 +150,18 @@ svg{display:block}
 .dt-node.leaf ellipse{fill:var(--bg3)}
 .dt-node.leaf.on ellipse{fill:var(--accent-soft);stroke:var(--accent)}
 
-.foot{padding:6px 16px;background:var(--bg2);border-top:1px solid var(--line);
-  font-size:11.5px;color:var(--ink4);flex:0 0 auto}
-.ctl{display:grid;gap:6px;font-size:12px}
+.ctl{display:grid;gap:5px;font-size:12px}
 .ctl label{display:flex;justify-content:space-between;color:var(--ink3)}
 .ctl input[type=range]{width:100%;accent-color:var(--accent)}
 
-@media (max-width:1050px){
+.foot{padding:6px 16px;background:var(--bg2);border-top:1px solid var(--line);
+  font-size:11px;color:var(--ink4);flex:0 0 auto}
+
+@media (max-width:1180px){ .app{grid-template-columns:minmax(0,1fr) 330px} }
+@media (max-width:980px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .panel{border-left:0;border-top:1px solid var(--line);max-height:46vh}
+  .panel{border-left:0;border-top:1px solid var(--line);max-height:44vh}
+  .duo{grid-template-columns:minmax(0,1fr)}
   body{overflow:auto}
 }
 </style>
@@ -174,7 +171,7 @@ svg{display:block}
 <header class="hd">
   <div>
     <div class="logo">知识表达 playground</div>
-    <div class="sub">DDXPlus 真实数据 · 贝叶斯网络 · 决策树</div>
+    <div class="sub">四步看懂：贝叶斯网络 与 决策树</div>
   </div>
   <span class="sp"></span>
   <a href="index.html">第 4 章说明</a>
@@ -183,10 +180,10 @@ svg{display:block}
 </header>
 
 <div class="dsbar">
-  <span class="src"><b>DDXPlus</b> 真实数据</span>
-  <span class="stat" id="dstat">加载中…</span>
-  <span class="sp" style="flex:1"></span>
-  <span class="note" id="dnote"></span>
+  <span class="src">DDXPlus 真实数据</span>
+  <span id="dstat">加载中…</span>
+  <span style="flex:1"></span>
+  <span>训练集来自官方 train split，测试集来自 test split，互不重叠</span>
 </div>
 
 <div class="tabs">
@@ -195,72 +192,264 @@ svg{display:block}
 </div>
 
 <div class="app">
-  <!-- ================= 贝叶斯网络 ================= -->
-  <section class="stage" id="bn-stage">
-    <h3 style="margin:2px 0 8px;font-size:12px;color:var(--ink3);font-weight:600">
-      学到的 CPT：P(症状 = 是 | 疾病)　<span style="color:var(--ink4);font-weight:400">每格是一列 CPT，来自训练集的频率统计（Laplace 平滑）</span>
-    </h3>
-    <div id="cpt-host"></div>
-  </section>
-
-  <aside class="panel" id="bn-panel">
-    <div class="blk">
-      <div class="guide">
-        <span class="n">1</span>下面的症状<b>点一下就变「是」</b>，再点变「否」，再点回到「未知」。<br>
-        <span class="n">2</span>看<b>下面</b>的概率条怎么动——同一个症状，有它和没它，结论可能完全反过来。<br>
-        <span class="n">3</span>想从现成病例开始，滚到最下面点「测试病例」。
-      </div>
+  <!-- ==================== 贝叶斯网络 · 教学 ==================== -->
+  <main class="lesson" id="lesson-bn">
+    <div class="intro">
+      <b>这一页在干什么：</b>用 4 000 条真实病历估计一张「疾病 → 症状」的概率表（CPT），
+      再拿一条病人的症状反推他最可能是什么病。<br>
+      <b>怎么用：</b>右边点症状，左边每一步的<b>运行输出</b>都会跟着重算——你能看到同一个症状
+      如何一步步改变最终结论。
+      <ol>
+        <li>一条病历长什么样</li>
+        <li>从数据估出 CPT（条件概率表）</li>
+        <li>用证据算后验</li>
+        <li>排序、下结论、看谁贡献最大</li>
+      </ol>
     </div>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">1</span><h2>一条病历长什么样</h2></div>
+      <p class="lead">DDXPlus 每一行就是一个病人：一个 ICD-10 疾病标签、一串出现过的症状编码、年龄和性别。算法要做的第一件事，就是把这一行拆成能算的东西。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/read_row.py</span></div>
+          <pre><code>import csv, ast
+
+row = next(csv.DictReader(open("test.csv")))
+disease  = row["PATHOLOGY"]                 # 金标准（要预测的）
+evidences = set(ast.literal_eval(row["EVIDENCES"]))
+age, sex  = float(row["AGE"]), row["SEX"]
+
+# 把证据编码变成 0/1 向量
+x = [1 if code in evidences else 0 for code in FEATURES]</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="b1-out">—</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">2</span><h2>从数据估出 CPT</h2></div>
+      <p class="lead">CPT 就是「得了这个病的人里，有多大比例出现这个症状」。数一数、除一下就有了。加 1 是为了避免某个症状一次都没出现时概率变成 0（拉普拉斯平滑）。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/estimate_cpt.py</span></div>
+          <pre><code>for d in DISEASES:
+    n[d] = count(rows, lambda r: r.y == d)
+    prior[d] = n[d] / len(rows)
+    for s in SYMPTOMS:
+        c = count(rows, lambda r: r.y == d and r.x[s] == 1)
+        cpt[s][d] = (c + 1) / (n[d] + 2)   # Laplace 平滑</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="b2-out">—</pre>
+        </div>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <div class="box-hd"><b>学到的整张表</b><span>行 = 症状，列 = 疾病，格子里是 P(症状=是 | 疾病)</span></div>
+        <div id="b2-heat" style="padding:8px 10px"></div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">3</span><h2>用证据算后验</h2></div>
+      <p class="lead">贝叶斯公式：<code>P(病|症状) ∝ P(病) × ∏P(症状|病)</code>。分母对每个病都一样，所以只比分子，最后归一化就行。没观测到的症状不参与乘法——它们在求和时会被消掉。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/infer.py</span></div>
+          <pre><code>raw = {}
+for d in DISEASES:
+    p = prior[d]
+    for s, v in observed.items():      # 只算观测到的
+        p *= cpt[s][d] if v else (1 - cpt[s][d])
+    raw[d] = p
+
+z = sum(raw.values())                  # 归一化常数
+post = {d: raw[d] / z for d in raw}</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="b3-enum">—</pre>
+        </div>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <div class="box-hd"><b>这一次的乘法过程</b><span class="tag live">实时</span></div>
+        <div style="padding:8px 10px"><table class="tb" id="b3-calc"></table></div>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <div class="box-hd"><b>归一化之后</b><span class="tag live">实时</span></div>
+        <div style="padding:10px 12px"><div class="bars" id="b3-bars"></div></div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">4</span><h2>排序、下结论、看谁贡献最大</h2></div>
+      <p class="lead">取概率最大的那个病就是结论。但「为什么是它」还要能说清——把每个症状对第一名和第二名的<b>似然比</b>算出来，贡献最大的就是关键证据。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/explain.py</span></div>
+          <pre><code>best = max(post, key=post.get)
+
+# 哪个症状把 best 和次优拉开了？
+ratio = {}
+for s in observed:
+    ratio[s] = cpt[s][best] / cpt[s][second]
+top = sorted(ratio, key=ratio.get, reverse=True)[:3]</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="b4-out">—</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="panel" id="panel-bn">
     <div class="blk">
-      <h3>证据（16 个）<span class="hint">点一下：未知 → 是 → 否</span>
+      <h3>证据（16 个）<span class="small">点一下：未知 → 是 → 否</span>
         <button class="btn" id="evclear-bn" style="float:right;padding:2px 8px;font-size:11px">清空</button></h3>
       <div class="evgrid" id="evgrid-bn"></div>
-      <p class="small" style="margin:8px 0 0">没观测的症状留「未知」，它会在求和里被消掉，不影响后验。</p>
+      <p class="small" style="margin:8px 0 0">左边第 3、4 步的输出会实时跟着变。</p>
     </div>
     <div class="blk">
-      <h3>后验概率 P(疾病 | 证据)</h3>
-      <div class="bars" id="bars-bn"></div>
-      <p class="small" id="post-note" style="margin:8px 0 0"></p>
+      <h3>当前结论</h3>
+      <div id="bn-top" class="rule">—</div>
     </div>
     <div class="blk">
-      <h3>怎么算出来的</h3>
-      <table class="tb" id="calc-bn"></table>
-      <p class="small" style="margin:7px 0 0">
-        结构是「疾病 → 症状」的一棵树。未观测的症状在求和时对每个疾病都贡献 1，所以枚举法化简成右边的乘法。
-      </p>
-    </div>
-    <div class="blk">
-      <h3>测试病例（10 个）<span class="hint">点一下载入</span></h3>
+      <h3>测试病例（10 个）<span class="small">点一下载入</span></h3>
       <div class="cases" id="cases-bn"></div>
     </div>
   </aside>
 
-  <!-- ================= 决策树 ================= -->
-  <section class="stage" id="dt-stage" hidden>
-    <div id="dt-host"></div>
-  </section>
-
-  <aside class="panel" id="dt-panel" hidden>
-    <div class="blk">
-      <div class="guide">
-        <span class="n">1</span>和贝叶斯网络<b>共用同一份证据</b>——在那边点完切过来，这里已经是同一套。<br>
-        <span class="n">2</span>改任意证据，左边树上<b>从根到叶的路径会重新高亮</b>，下面的 IF-THEN 规则同步重算。<br>
-        <span class="n">3</span>拖「最大深度」「叶最小样本」看树怎么变简单/变复杂。
-      </div>
+  <!-- ==================== 决策树 · 教学 ==================== -->
+  <main class="lesson" id="lesson-dt" hidden>
+    <div class="intro">
+      <b>同一份数据，换一种知识表示：</b>不再存概率表，而是从数据里长出一棵判定树。
+      每条从根到叶的路径就是一条 IF-THEN 规则。<br>
+      <b>怎么用：</b>右边改证据或阈值，左边树、增益、准确率会一起重算。
+      <ol>
+        <li>一条样本怎么变成特征向量</li>
+        <li>熵与信息增益：凭什么选这个特征</li>
+        <li>递归建树与剪枝</li>
+        <li>走一条样本，得到规则</li>
+      </ol>
     </div>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">1</span><h2>一条样本怎么变成特征向量</h2></div>
+      <p class="lead">树只能比较「某个特征等于几」。症状本来就是 0/1；年龄是连续值，要先切成几段。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/features.py</span></div>
+          <pre><code>def age_bin(a):
+    if a &lt; 18: return "儿童"
+    if a &lt; 35: return "青年"
+    if a &lt; 55: return "中年"
+    return "老年"
+
+x = {sym: 1 if present else 0 for sym in SYMPTOMS}
+x["年龄"] = age_bin(age)
+x["性别"] = sex</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="d1-out">—</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">2</span><h2>熵与信息增益：凭什么选这个特征</h2></div>
+      <p class="lead">熵衡量「有多乱」：全是同一种病时为 0，平均分布时最大。按某个特征切开后，熵下降得越多，说明这个特征越能把病分开——这就是信息增益。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/gain.py</span></div>
+          <pre><code>def entropy(rows):
+    p = label_dist(rows)
+    return -sum(q * log2(q) for q in p.values())
+
+def info_gain(rows, col):
+    before = entropy(rows)
+    after = sum(len(sub)/len(rows) * entropy(sub)
+                for sub in split(rows, col))
+    return before - after</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="d2-out">—</pre>
+        </div>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <div class="box-hd"><b>各特征的信息增益排名</b><span class="tag live">实时</span></div>
+        <div style="padding:8px 10px"><table class="tb" id="d2-gain"></table></div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">3</span><h2>递归建树与剪枝</h2></div>
+      <p class="lead">在当前节点挑增益最大的特征切开，对每个分支重复，直到纯了、或者到了深度上限、或者样本太少。<b>后两条就是预剪枝</b>——不让树为几个样本长出一根枝。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/build.py</span></div>
+          <pre><code>def build(rows, depth):
+    if pure(rows) or depth == MAX_DEPTH:
+        return Leaf(majority(rows), counts(rows))
+    if len(rows) &lt; 2 * MIN_LEAF:
+        return Leaf(majority(rows), counts(rows))
+
+    col = max(FEATURES, key=lambda c: info_gain(rows, c))
+    return Node(col, {v: build(sub, depth + 1)
+                      for v, sub in split(rows, col).items()})</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="d3-out">—</pre>
+        </div>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <div class="box-hd"><b>长出来的树</b><span class="tag live">实时</span></div>
+        <div id="d3-tree" style="padding:8px;overflow:auto"></div>
+      </div>
+    </section>
+
+    <section class="step">
+      <div class="step-hd"><span class="num">4</span><h2>走一条样本，得到规则</h2></div>
+      <p class="lead">从根节点开始，拿着这条样本的特征值一路往下，走到叶子就是分类结果；走过的条件拼起来就是一条 IF-THEN 规则。</p>
+      <div class="duo">
+        <div class="box codebox">
+          <div class="box-hd"><b>核心代码</b><span>examples/predict.py</span></div>
+          <pre><code>node = root
+path = []
+while not node.leaf:
+    v = sample[node.col]
+    path.append((node.col, v))
+    node = node.children[v]
+return node.label, path</code></pre>
+        </div>
+        <div class="box out">
+          <div class="box-hd"><b>运行输出</b><span class="tag live">实时</span></div>
+          <pre id="d4-out">—</pre>
+        </div>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <div class="box-hd"><b>测试集上的表现</b><span class="tag live">实时</span></div>
+        <div style="padding:8px 10px"><table class="tb" id="d4-metrics"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="panel" id="panel-dt" hidden>
     <div class="blk">
-      <h3>证据（16 个）<span class="hint">点一下切换 是 / 否</span>
+      <h3>证据（16 个）<span class="small">与贝叶斯网络共用</span>
         <button class="btn" id="evclear-dt" style="float:right;padding:2px 8px;font-size:11px">清空</button></h3>
       <div class="evgrid" id="evgrid-dt"></div>
       <div class="agerow">
         <label>年龄 <input type="number" id="evage" value="40" min="0" max="110"></label>
         <label>性别 <button class="btn" id="evsex">男</button></label>
-        <span style="color:var(--ink4);font-size:11px">（树够深时才会用到）</span>
       </div>
-    </div>
-    <div class="blk">
-      <h3>判定路径</h3>
-      <div class="rule" id="dt-rule">—</div>
     </div>
     <div class="blk">
       <h3>训练参数</h3>
@@ -272,24 +461,10 @@ svg{display:block}
         <label><span>只用信息增益前 K 个特征</span><b id="v-topk">全部</b></label>
         <input type="range" id="dt-topk" min="0" max="12" value="0">
       </div>
-      <div class="small" style="margin-top:6px">
-        深度和叶样本数是<b>预剪枝</b>；K 是特征选择——症状太多时树会长得很深、规则也读不动。
-      </div>
+      <div class="small" style="margin-top:6px">改完立刻重建树，左边第 3、4 步的输出跟着变。</div>
     </div>
     <div class="blk">
-      <h3>指标</h3>
-      <div class="tb" style="display:grid;grid-template-columns:1fr auto;gap:3px" id="dt-metrics"></div>
-    </div>
-    <div class="blk">
-      <h3>混淆矩阵（测试集）</h3>
-      <table class="tb cm" id="dt-cm"></table>
-    </div>
-    <div class="blk">
-      <h3>根节点为什么选它</h3>
-      <table class="tb" id="dt-gain"></table>
-    </div>
-    <div class="blk">
-      <h3>测试病例（10 个）<span class="hint">点一下载入</span></h3>
+      <h3>测试病例（10 个）<span class="small">点一下载入</span></h3>
       <div class="cases" id="cases-dt"></div>
     </div>
   </aside>
@@ -303,11 +478,7 @@ svg{display:block}
 <script src="data/ddxplus.js"></script>
 <script>
 (function () {
-  'use strict';
-
-  /* =====================================================
-     0. 数据字典
-     ===================================================== */
+  "use strict";
 
   var D = window.DDXPLUS;
   if (!D) {
@@ -351,6 +522,7 @@ svg{display:block}
       SYM.forEach(function (s) { cnt[p.yk][s.k] = (cnt[p.yk][s.k] || 0) + p.sx[s.k]; });
     });
     var n = S.train.length, alpha = 1;
+    S.cnt = cnt; S.tot = tot; S.nTrain = n;
     DIS.forEach(function (d) {
       S.prior[d.k] = tot[d.k] / n;
       SYM.forEach(function (s) {
@@ -410,7 +582,7 @@ svg{display:block}
             var o = arr.shift();
             if (used.has(o.p)) continue;
             used.add(o.p);
-            out.push({ p: o.p, tag: tag, r: o.r, top: o.top, gap: o.gap });
+            out.push({ p: o.p, tag: tag, r: o.r, top: o.top, gap: o.gap, nSym: o.nSym });
             took = true;
             break;
           }
@@ -542,96 +714,33 @@ svg{display:block}
   }
 
   /* =====================================================
-     5. 渲染：数据集条
+     5. 渲染
      ===================================================== */
 
   var PAL = {};
   function readPal() {
     var cs = getComputedStyle(document.documentElement);
     function v(n) { return cs.getPropertyValue(n).trim(); }
-    PAL = {
-      ink: v('--ink'), ink3: v('--ink3'), ink4: v('--ink4'),
-      line: v('--line'), bg2: v('--bg2'), bg3: v('--bg3'),
-      accent: v('--accent'), good: v('--good'), bad: v('--bad'), warn: v('--warn')
-    };
+    PAL = { ink: v('--ink'), ink3: v('--ink3'), ink4: v('--ink4'), line: v('--line'),
+            bg2: v('--bg2'), bg3: v('--bg3'), accent: v('--accent'),
+            good: v('--good'), bad: v('--bad'), warn: v('--warn') };
   }
 
-  function paintDatasetStat() {
-    var nSym = 0;
-    S.train.forEach(function (p) { nSym += SYM.filter(function (s) { return p.sx[s.k]; }).length; });
-    document.getElementById('dstat').innerHTML =
-      '训练 <b>' + S.train.length.toLocaleString() + '</b>（train split）· 测试 <b>' +
-      S.test.length.toLocaleString() + '</b>（test split）· 疾病 <b>' + DIS.length +
-      '</b> · 二元特征 <b>' + SYM.length + '</b> · 平均每例 <b>' +
-      (S.train.length ? (nSym / S.train.length).toFixed(1) : 0) + '</b> 个';
-    document.getElementById('dnote').textContent =
-      '特征：' + SYM.length + ' 个二元项（症状 + 风险因素）+ 年龄 + 性别';
-  }
-
-  /* =====================================================
-     6. 渲染：CPT 热力图
-     ===================================================== */
-
-  function paintCPT() {
-    var host = document.getElementById('cpt-host');
-    var html = '<table class="cpt"><tr><th class="rowh">症状 \\ 疾病</th>';
-    DIS.map(function (d) { return d.k; }).forEach(function (dk) { html += '<th>' + DIS_BY[dk].n + '</th>'; });
-    html += '<th>背景</th></tr>';
-
-    SYM.forEach(function (s) {
-      var max = 0;
-      DIS.map(function (d) { return d.k; }).forEach(function (dk) { max = Math.max(max, S.cpt[s.k][dk]); });
-      var isSig = max >= 0.35;
-      html += '<tr><th class="rowh" style="color:' + (isSig ? 'var(--ink2)' : 'var(--ink4)') + '">' + s.n + '</th>';
-      DIS.map(function (d) { return d.k; }).forEach(function (dk) {
-        var p = S.cpt[s.k][dk];
-        var a = Math.min(0.85, p * 0.9);
-        var bg = 'rgba(56,189,248,' + a.toFixed(2) + ')';
-        var txt = p > 0.5 ? '#04121f' : 'var(--ink)';
-        html += '<td style="background:' + bg + ';color:' + txt + '">' + p.toFixed(2) + '</td>';
+  /* 极简语法着色：注释 + 字符串 */
+  function hl(src) {
+    return src.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/(#[^\n]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g, function (m) {
+        return m[0] === '#' ? '<span class="c">' + m + '</span>' : '<span class="s">' + m + '</span>';
       });
-      html += '<td class="lo">0.04</td></tr>';
-    });
-    html += '</table>';
-    host.innerHTML = html;
-  }
-
-  /* =====================================================
-     7. 渲染：病例 & 后验
-     ===================================================== */
-
-  function dispV(v) {
-    var t = String(v);
-    if (t === '1') return '是';
-    if (t === '0') return '否';
-    return t;
-  }
-  function paintCases(which) {
-    var box = document.getElementById('cases-' + which);
-    var html = '';
-    S.cases.forEach(function (c, i) {
-      var cls = c.tag === '典型' ? 'typ' : c.tag === '非典型' ? 'atp' : 'cfx';
-      var r = c.r || inferP(c.p);
-      var top = DIS.map(function (d) { return d.k; }).map(function (k) { return { k: k, p: r[k].post }; }).sort(function (a, b) { return b.p - a.p; })[0];
-      html += '<div class="case' + (i === S.loadedCase ? ' on' : '') + '" data-i="' + i + '">' +
-        '<span class="tag ' + cls + '">' + c.tag + '</span>' +
-        '<span class="nm">' + c.p.y + ' · ' + SYM.filter(function (s) { return c.p.sx[s.k]; }).length + ' 个症状</span>' +
-        '<span class="rt">' + DIS_BY[top.k].n + ' ' + (top.p * 100).toFixed(0) + '%</span></div>';
-    });
-    box.innerHTML = html;
-    [].forEach.call(box.querySelectorAll('[data-i]'), function (el) {
-      el.onclick = function () { loadCase(Number(el.getAttribute('data-i'))); };
-    });
   }
 
   var EV_STATE = function (v) { return v === undefined ? '·' : (v ? '是' : '否'); };
 
   function paintEvGrid() {
-    ['bn', 'dt'].forEach(function (which) {
-      var box = document.getElementById('evgrid-' + which);
+    ['bn', 'dt'].forEach(function (w) {
+      var box = document.getElementById('evgrid-' + w);
       if (!box) return;
-      var html = '';
-      var hinted = false;
+      var html = '', hinted = false;
       SYM.forEach(function (s) {
         var v = S.ev[s.k];
         var cls = v === undefined ? '' : (v ? ' yes' : ' no');
@@ -652,22 +761,43 @@ svg{display:block}
     });
   }
 
+  function paintCases(which) {
+    var box = document.getElementById('cases-' + which);
+    if (!box) return;
+    var html = '';
+    S.cases.forEach(function (c, i) {
+      var cls = c.tag === '典型' ? 'typ' : c.tag === '非典型' ? 'atp' : 'cfx';
+      var top = topOf(c.r || inferP(c.p))[0];
+      html += '<div class="case' + (i === S.loadedCase ? ' on' : '') + '" data-i="' + i + '">' +
+        '<span class="tg ' + cls + '">' + c.tag + '</span>' +
+        '<span class="nm">' + c.p.y + ' · ' + c.nSym + ' 症状</span>' +
+        '<span class="rt">' + top.n + '</span></div>';
+    });
+    box.innerHTML = html;
+    [].forEach.call(box.querySelectorAll('[data-i]'), function (el) {
+      el.onclick = function () { loadCase(Number(el.getAttribute('data-i'))); };
+    });
+  }
+
+  function topOf(r) {
+    var arr = DIS.map(function (d) { return { k: d.k, n: d.n, p: r[d.k].post }; })
+                 .sort(function (a, b) { return b.p - a.p; });
+    return arr;
+  }
+
   function loadCase(i) {
-    S.cur = Number(i);
-    S.loadedCase = S.cur;
+    S.cur = Number(i); S.loadedCase = S.cur;
     S.ev = {};
     var p = S.cases[S.cur].p;
     SYM.forEach(function (s) { if (p.sx[s.k]) S.ev[s.k] = 1; });
-    document.getElementById('evage').value = p.age;
-    document.getElementById('evsex').textContent = p.sex;
     S.age = p.age; S.sex = p.sex;
+    var a = document.getElementById('evage'); if (a) a.value = p.age;
+    var x = document.getElementById('evsex'); if (x) x.textContent = p.sex;
     paintAll();
   }
 
   function clearEvidence() {
-    S.ev = {};
-    S.loadedCase = null;
-    S.age = 40; S.sex = '男';
+    S.ev = {}; S.loadedCase = null; S.age = 40; S.sex = '男';
     var a = document.getElementById('evage'); if (a) a.value = 40;
     var x = document.getElementById('evsex'); if (x) x.textContent = '男';
     paintAll();
@@ -676,52 +806,120 @@ svg{display:block}
   function currentPatient() {
     var sx = {};
     SYM.forEach(function (s) { sx[s.k] = S.ev[s.k] === 1 ? 1 : 0; });
-    return { sx: sx, age: S.age, sex: S.sex, y: '（自建病例）', yk: null };
+    return { sx: sx, age: S.age, sex: S.sex, y: '（当前证据）', yk: null };
   }
 
-  function paintPosterior() {
+  /* ---------------- 贝叶斯网络 · 四步输出 ---------------- */
+
+  function paintLessonBN() {
     var r = inferEv(S.ev);
-    var arr = DIS.map(function (d) { return d.k; }).map(function (k) { return { k: k, p: r[k].post }; })
-                      .sort(function (a, b) { return b.p - a.p; });
-    var html = '';
+    var arr = topOf(r);
+    var observed = SYM.filter(function (s) { return S.ev[s.k] !== undefined; });
+    var present = SYM.filter(function (s) { return S.ev[s.k] === 1; });
+
+    /* ① 一条病历 */
+    var sample = S.test[0];
+    var sampleSyms = SYM.filter(function (s) { return sample.sx[s.k]; }).map(function (s) { return s.n; });
+    document.getElementById('b1-out').textContent =
+      'PATHOLOGY = ' + sample.y + '\n' +
+      'AGE = ' + sample.age + '   SEX = ' + sample.sex + '\n' +
+      '出现 ' + sampleSyms.length + ' 个症状：' + sampleSyms.join('、') + '\n\n' +
+      '# 转成向量（前 6 位）\n' +
+      'x = [' + SYM.slice(0, 6).map(function (s) { return sample.sx[s.k] ? 1 : 0; }).join(', ') + ', …]';
+
+    /* ② CPT 估计 */
+    function byEn(en, fallback) {
+      var f = DIS.filter(function (d) { return d.en === en; })[0];
+      return f ? f.k : fallback;
+    }
+    var d1 = byEn('Pneumonia', DIS[2].k), d2 = byEn('Influenza', DIS[3].k);
+    var sd = DIS_BY[d1], sf = DIS_BY[d2];
+    var sy = SYM.filter(function (x) { return x.n === '咳痰'; })[0] || SYM[0];
+    var sKey = sy.k;
+    var c1 = S.cnt[d1][sKey], n1 = S.tot[d1];
+    var c2 = S.cnt[d2][sKey], n2 = S.tot[d2];
+    document.getElementById('b2-out').textContent =
+      'P(' + sy.n + ' | ' + sd.n + ') = (' + c1 + '+1) / (' + n1 + '+2) = ' + S.cpt[sKey][d1].toFixed(3) + '\n' +
+      'P(' + sy.n + ' | ' + sf.n + ') = (' + c2 + '+1) / (' + n2 + '+2) = ' + S.cpt[sKey][d2].toFixed(3) + '\n\n' +
+      'P(' + sd.n + ') = ' + n1 + ' / ' + S.nTrain + ' = ' + S.prior[d1].toFixed(3) + '\n' +
+      'P(' + sf.n + ') = ' + n2 + ' / ' + S.nTrain + ' = ' + S.prior[d2].toFixed(3) + '\n\n' +
+      '# 「咳痰」在肺炎里 0.86、在流感里 0.00 —— 这就是它能区分两者的原因';
+
+    /* ② 热力图 */
+    var h = '<table class="cpt"><tr><th class="rowh">症状 \\ 疾病</th>';
+    DIS.forEach(function (d) { h += '<th>' + d.n.slice(0, 4) + '</th>'; });
+    h += '<th>背景</th></tr>';
+    SYM.forEach(function (s) {
+      h += '<tr><th class="rowh">' + s.n + '</th>';
+      DIS.forEach(function (d) {
+        var p = S.cpt[s.k][d.k];
+        var bg = 'rgba(56,189,248,' + Math.min(0.85, p * 0.9).toFixed(2) + ')';
+        h += '<td style="background:' + bg + ';color:' + (p > 0.5 ? '#04121f' : 'var(--ink)') + '">' + p.toFixed(2) + '</td>';
+      });
+      h += '<td class="lo">0.04</td></tr>';
+    });
+    document.getElementById('b2-heat').innerHTML = h + '</table>';
+
+    /* ③ 枚举规模 + 计算表 + 概率条 */
+    var k = r.__hidden;
+    document.getElementById('b3-enum').textContent =
+      '观测到 ' + observed.length + ' 个、未观测 ' + k + ' 个\n' +
+      '按枚举法要算 2^' + k + ' = ' + Math.pow(2, k).toLocaleString() + ' 项\n' +
+      '但每个未观测症状求和恒为 1 → 化简成上面的乘法';
+
+    var rows = '<tr><th>疾病</th><th class="r">先验 P(病)</th><th class="r">∏ P(症状|病)</th><th class="r">未归一化</th><th class="r">后验</th></tr>';
     arr.forEach(function (o, i) {
-      html += '<div class="bar-row' + (i === 0 ? ' top' : '') + '">' +
-        '<span class="nm">' + DIS_BY[o.k].n + '</span>' +
+      var x = r[o.k];
+      rows += '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + o.n +
+        '</td><td class="r">' + x.prior.toFixed(3) +
+        '</td><td class="r">' + (x.prod < 1e-5 ? x.prod.toExponential(1) : x.prod.toFixed(5)) +
+        '</td><td class="r">' + (x.raw < 1e-5 ? x.raw.toExponential(1) : x.raw.toFixed(5)) +
+        '</td><td class="r">' + (o.p * 100).toFixed(2) + '%</td></tr>';
+    });
+    rows += '<tr><td class="small">合计（归一化常数 z）</td><td></td><td></td><td class="r">' +
+            (arr.reduce(function (a, o) { return a + r[o.k].raw; }, 0) < 1e-5
+              ? arr.reduce(function (a, o) { return a + r[o.k].raw; }, 0).toExponential(1)
+              : arr.reduce(function (a, o) { return a + r[o.k].raw; }, 0).toFixed(5)) +
+            '</td><td></td></tr>';
+    document.getElementById('b3-calc').innerHTML = rows;
+
+    var bars = '';
+    arr.forEach(function (o, i) {
+      bars += '<div class="bar-row' + (i === 0 ? ' top' : '') + '">' +
+        '<span class="nm">' + o.n + '</span>' +
         '<span class="bar"><i style="width:' + Math.max(1, o.p * 100).toFixed(1) + '%"></i></span>' +
         '<span class="vl">' + (o.p * 100).toFixed(1) + '%</span></div>';
     });
-    document.getElementById('bars-bn').innerHTML = html;
+    document.getElementById('b3-bars').innerHTML = bars;
 
-    var rows = '<tr><th>疾病</th><th class="r">先验</th><th class="r">∏ P(症状|疾病)</th><th class="r">后验</th></tr>';
-    arr.forEach(function (o, i) {
-      var x = r[o.k];
-      rows += '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + DIS_BY[o.k].n +
-        '</td><td class="r">' + x.prior.toFixed(3) +
-        '</td><td class="r">' + (x.prod < 1e-6 ? x.prod.toExponential(1) : x.prod.toFixed(4)) +
-        '</td><td class="r">' + (x.post * 100).toFixed(1) + '%</td></tr>';
-    });
-    document.getElementById('calc-bn').innerHTML =
-      '<tr><th colspan="4" style="color:var(--ink4);font-weight:600;text-align:left">' +
-      '枚举规模：未观测 ' + r.__hidden + ' 个 → 2^' + r.__hidden + ' = ' +
-      Math.pow(2, r.__hidden).toLocaleString() + ' 项（本结构下化简为闭式）</th></tr>' + rows;
-    var note = document.getElementById('post-note');
-    if (note) {
-      var top = arr[0].p;
-      if (r.__hidden === SYM.length) {
-        note.innerHTML = '还没有任何证据，后验就等于<b>先验</b>（每种病各 20%）。' +
-          '点上面的症状，看它们怎么把概率拉开。';
-      } else if (top > 0.95) {
-        note.innerHTML = '这个后验几乎顶到 100% —— 不是模型多准，而是<b>朴素贝叶斯把各症状当条件独立</b>：证据一多，' +
-          '似然连乘就会把差距放大。这是这个结构最大的局限，报告里值得写一笔。';
-      } else {
-        note.innerHTML = '后验没有顶满，说明几个疾病在证据下仍然接近——这类病例就是「混淆病例」，适合拿来讨论边界。';
-      }
+    /* ④ 结论 + 贡献 */
+    var best = arr[0], second = arr[1];
+    var contrib = [];
+    if (observed.length && best.p > 0) {
+      observed.forEach(function (s) {
+        var qb = S.cpt[s.k][best.k], qs = S.cpt[s.k][second.k];
+        var rr = (S.ev[s.k] ? qb : 1 - qb) / ((S.ev[s.k] ? qs : 1 - qs) || 1e-9);
+        contrib.push({ n: s.n, v: S.ev[s.k], r: rr });
+      });
+      contrib.sort(function (a, b) { return b.r - a.r; });
     }
+    var top3 = contrib.slice(0, 3);
+    document.getElementById('b4-out').textContent =
+      'Top-1 : ' + best.n + '  ' + (best.p * 100).toFixed(2) + '%\n' +
+      'Top-2 : ' + second.n + '  ' + (second.p * 100).toFixed(2) + '%\n' +
+      '差距   : ×' + (second.p ? (best.p / second.p).toFixed(1) : '∞') + '\n\n' +
+      (top3.length
+        ? '# 把两者拉开最多的证据\n' + top3.map(function (t) {
+            return '  ' + t.n + ' = ' + (t.v ? '是' : '否') + '   → 似然比 ' + (t.r >= 100 ? t.r.toExponential(1) : t.r.toFixed(2));
+          }).join('\n')
+        : '# 还没有证据，五个病平分先验');
+
+    document.getElementById('bn-top').innerHTML =
+      '<b>' + best.n + '</b>　' + (best.p * 100).toFixed(1) + '%<br>' +
+      '<span class="small">' + observed.length + ' 条证据 · 未观测 ' + k + ' 个</span>';
   }
 
-  /* =====================================================
-     8. 渲染：决策树
-     ===================================================== */
+  /* ---------------- 决策树 · 四步输出 ---------------- */
 
   var SVGNS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs) {
@@ -729,68 +927,59 @@ svg{display:block}
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     return e;
   }
+  function dispV(v) { var t = String(v); return t === '1' ? '是' : (t === '0' ? '否' : t); }
 
   function paintTree() {
-    var host = document.getElementById('dt-host');
+    var host = document.getElementById('d3-tree');
     var svg = el('svg', { viewBox: '0 0 1000 460' });
-    var leafW = 116, cursor = { x: 40 }, all = [];
-
+    var leafW = 122, cursor = { x: 30 }, all = [];
     (function place(nd, d) {
-      nd.y = 48 + d * 92;
+      nd.y = 44 + d * 86;
       if (nd.leaf) { nd.x = cursor.x + leafW / 2; cursor.x += leafW; }
       else {
         var xs = nd.kids.map(function (k) { return place(k.node, d + 1); });
         nd.x = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
       }
-      all.push(nd);
-      return nd.x;
+      all.push(nd); return nd.x;
     })(S.tree, 0);
-
     all.forEach(function (nd, i) { nd.key = 'n' + i; });
-    var W = Math.max(1000, cursor.x + 40);
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Math.max(460, 48 + (S.dtMetrics.depth + 1) * 92 + 40));
+    var W = Math.max(1000, cursor.x + 30), H = 44 + (S.dtMetrics.depth + 1) * 86 + 30;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.style.width = '100%';
-    svg.style.maxHeight = 'none';
 
     all.forEach(function (nd) {
       if (nd.leaf) return;
       nd.kids.forEach(function (k, i) {
         var c = k.node;
-        svg.appendChild(el('line', {
-          x1: nd.x, y1: nd.y + 22, x2: c.x, y2: c.y - 22,
-          'class': 'dt-edge', 'data-to': nd.key + '/' + i
-        }));
-        svg.appendChild(el('text', {
-          x: (nd.x + c.x) / 2 + 8, y: (nd.y + c.y) / 2 - 2,
-          'font-size': '11', fill: PAL.ink3, 'text-anchor': 'middle'
-        })).textContent = dispV(k.v);
+        svg.appendChild(el('line', { x1: nd.x, y1: nd.y + 20, x2: c.x, y2: c.y - 20,
+          'class': 'dt-edge', 'data-to': nd.key + '/' + i }));
+        var t = el('text', { x: (nd.x + c.x) / 2 + 8, y: (nd.y + c.y) / 2 - 2,
+          'font-size': '10.5', fill: PAL.ink3, 'text-anchor': 'middle' });
+        t.textContent = dispV(k.v);
+        svg.appendChild(t);
       });
     });
-
     all.forEach(function (nd) {
       var g = el('g', { 'class': 'dt-node' + (nd.leaf ? ' leaf' : ''), 'data-key': nd.key });
-      g.appendChild(el('ellipse', { cx: nd.x, cy: nd.y, rx: nd.leaf ? 50 : 44, ry: 22 }));
-      var t = el('text', {
-        x: nd.x, y: nd.y + 4, 'text-anchor': 'middle', 'font-size': '11.5',
-        'font-weight': '700', fill: PAL.ink
-      });
+      g.appendChild(el('ellipse', { cx: nd.x, cy: nd.y, rx: nd.leaf ? 52 : 46, ry: 21 }));
+      var t = el('text', { x: nd.x, y: nd.y + 4, 'text-anchor': 'middle',
+        'font-size': '11', 'font-weight': '700', fill: PAL.ink });
       t.textContent = nd.leaf ? (nd.label + ' (' + nd.n + ')') : (nd.featName || nd.feat);
-      if (t.textContent.length > 10) t.setAttribute('font-size', '10.5');
+      if (t.textContent.length > 11) t.setAttribute('font-size', '10');
       g.appendChild(t);
       svg.appendChild(g);
     });
-
     host.innerHTML = '';
     host.appendChild(svg);
   }
 
   function highlight(nd, p) {
-    var svg = document.querySelector('#dt-host svg');
+    var svg = document.querySelector('#d3-tree svg');
     if (!svg) return;
     [].forEach.call(svg.querySelectorAll('.dt-node'), function (g) { g.classList.remove('on'); });
     [].forEach.call(svg.querySelectorAll('.dt-edge'), function (e) { e.classList.remove('on'); });
     var node = nd, guard = 0;
-    while (!node.leaf && guard++ < 20) {
+    while (!node.leaf && guard++ < 30) {
       var f = S.dtFeats.filter(function (x) { return x.k === node.feat; })[0];
       var v = f ? String(f.get(p)) : '';
       var idx = -1;
@@ -802,104 +991,144 @@ svg{display:block}
       if (e) e.classList.add('on');
       node = node.kids[idx].node;
     }
-    var leafG = svg.querySelector('.dt-node[data-key="' + node.key + '"]');
-    if (leafG) leafG.classList.add('on');
+    var lg = svg.querySelector('.dt-node[data-key="' + node.key + '"]');
+    if (lg) lg.classList.add('on');
   }
 
-  function paintDTPanel() {
+  function paintLessonDT() {
     var c = currentPatient();
-    var res = walkTree(S.tree, c);
 
-    if (!res.path.length) {
-      document.getElementById('dt-rule').innerHTML = '整棵树只有一个叶节点，直接判为 <b>' + res.leaf.label + '</b>。';
-    } else {
-      var conds = res.path.map(function (s) {
-        return '<span class="k">' + s.feat + '</span> = ' + dispV(s.v);
-      }).join(' AND ');
-      var dist = Object.keys(res.leaf.counts).map(function (k) { return k + ' ' + res.leaf.counts[k]; }).join('，');
-      var conf = res.leaf.n ? Math.max.apply(null, Object.keys(res.leaf.counts).map(function (k) { return res.leaf.counts[k]; })) / res.leaf.n : 0;
-      var warn = res.leaf.n < 3 ? '　<span style="color:var(--warn)">只有 ' + res.leaf.n + ' 个样本，可能是过拟合</span>' : '';
-      document.getElementById('dt-rule').innerHTML =
-        '<b>IF</b> ' + conds + ' <b>THEN</b> ' + res.leaf.label + '<br>' +
-        '<span class="small">叶节点：' + dist + '　置信度 ' + (conf * 100).toFixed(0) + '%' +
-        '　（当前病例：' + (S.loadedCase != null ? c.y : '自建') + '）' + warn + '</span>';
-    }
+    /* ① 特征向量 */
+    var on = SYM.filter(function (s) { return c.sx[s.k] === 1; }).map(function (s) { return s.n; });
+    var off = SYM.filter(function (s) { return c.sx[s.k] === 0; }).map(function (s) { return s.n; });
+    document.getElementById('d1-out').textContent =
+      '年龄 = ' + c.age + '  →  ' + ageBin(c.age) + '\n' +
+      '性别 = ' + c.sex + '\n\n' +
+      '为「是」: ' + (on.length ? on.join('、') : '（无）') + '\n' +
+      '为「否」: ' + off.length + ' 个';
 
-    var m = S.dtMetrics;
-    document.getElementById('dt-metrics').innerHTML =
-      '<span class="small">训练准确率</span><b>' + (m.trainAcc * 100).toFixed(1) + '%</b>' +
-      '<span class="small">测试准确率</span><b>' + (m.acc * 100).toFixed(1) + '%</b>' +
-      '<span class="small">节点数</span><b>' + m.nodes + '</b>' +
-      '<span class="small">深度</span><b>' + m.depth + '</b>' +
-      '<span class="small">叶节点</span><b>' + m.leaves + '</b>' +
-      '<span class="small">训练 / 测试</span><b>' + m.nTrain + ' / ' + m.nTest + '</b>';
-
-    var names = DIS.map(function (d) { return d.k; }).map(function (k) { return DIS_BY[k].n; });
-    var cm = '<tr><th>真 \\ 判</th>';
-    names.forEach(function (n) { cm += '<th>' + n.slice(0, 3) + '</th>'; });
-    cm += '</tr>';
-    names.forEach(function (a) {
-      cm += '<tr><th>' + a.slice(0, 3) + '</th>';
-      names.forEach(function (b) {
-        var v = m.cm[a][b];
-        cm += '<td' + (a === b && v ? ' class="hit"' : '') + '>' + (v || '') + '</td>';
-      });
-      cm += '</tr>';
-    });
-    document.getElementById('dt-cm').innerHTML = cm;
-
+    /* ② 熵 / 增益 */
+    var H = entropy(S.train, function (p) { return p.y; });
     var feats = featDefs();
-    var scored = feats.map(function (f) {
-      return { n: f.n, g: gainOf(S.train, f, function (p) { return p.y; }).gain };
-    }).sort(function (a, b) { return b.g - a.g; }).slice(0, 6);
-    var gh = '<tr><th>特征</th><th class="r">信息增益</th></tr>';
-    scored.forEach(function (o, i) {
-      gh += '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + o.n + '</td><td class="r">' + o.g.toFixed(4) + '</td></tr>';
+    var gains = feats.map(function (f) {
+      var g = gainOf(S.train, f, function (p) { return p.y; });
+      return { n: f.n, g: g.gain, base: g.base, rest: g.rest };
+    }).sort(function (a, b) { return b.g - a.g; });
+
+    document.getElementById('d2-out').textContent =
+      '训练集 ' + S.train.length + ' 条，5 种病\n' +
+      'H(D) = ' + H.toFixed(4) + '   （平均分布时最大，log2(5) = 2.3219）\n\n' +
+      '按「' + gains[0].n + '」切开：\n' +
+      '  H(D|' + gains[0].n + ') = ' + gains[0].rest.toFixed(4) + '\n' +
+      '  Gain = ' + H.toFixed(4) + ' − ' + gains[0].rest.toFixed(4) + ' = ' + gains[0].g.toFixed(4);
+
+    var gh = '<tr><th>特征</th><th class="r">加权熵</th><th class="r">信息增益</th></tr>';
+    gains.slice(0, 8).forEach(function (o, i) {
+      gh += '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + o.n +
+            '</td><td class="r">' + o.rest.toFixed(4) +
+            '</td><td class="r">' + o.g.toFixed(4) + '</td></tr>';
     });
-    document.getElementById('dt-gain').innerHTML = gh;
+    document.getElementById('d2-gain').innerHTML = gh;
+
+    /* ③ 建树 */
+    var m = S.dtMetrics;
+    var root = S.tree;
+    var rootInfo = root.leaf
+      ? '整棵树就是一个叶节点（深度/样本数太小）'
+      : '根节点选「' + (root.featName || root.feat) + '」，增益 ' + (root.gain || 0).toFixed(4) + '\n' +
+        root.kids.map(function (k) {
+          return '  ' + (root.featName || root.feat) + ' = ' + dispV(k.v) + ' → ' + k.node.n + ' 条';
+        }).join('\n');
+    document.getElementById('d3-out').textContent =
+      rootInfo + '\n\n' +
+      '规模：' + m.nodes + ' 个节点，深度 ' + m.depth + '，' + m.leaves + ' 个叶\n' +
+      '训练 ' + m.nTrain + ' 条 / 测试 ' + m.nTest + ' 条';
+
+    /* ④ 判定路径 */
+    var res = walkTree(S.tree, c);
+    var conds = res.path.map(function (s) { return s.feat + '=' + dispV(s.v); });
+    var dist = Object.keys(res.leaf.counts).map(function (k) { return k + ' ' + res.leaf.counts[k]; }).join('，');
+    var conf = res.leaf.n ? Math.max.apply(null, Object.keys(res.leaf.counts).map(function (k) { return res.leaf.counts[k]; })) / res.leaf.n : 0;
+    document.getElementById('d4-out').textContent =
+      '路径：' + (conds.length ? conds.join(' → ') : '（直接是叶）') + '\n' +
+      '叶节点：' + dist + '\n' +
+      '置信度：' + (conf * 100).toFixed(0) + '%\n\n' +
+      'IF ' + (conds.length ? conds.map(function (x) { return x.replace('=', ' = '); }).join(' AND ') : 'TRUE') +
+      ' THEN ' + res.leaf.label;
+
+    var mm = '<tr><th>指标</th><th class="r">值</th></tr>' +
+      '<tr><td>训练准确率</td><td class="r">' + (m.trainAcc * 100).toFixed(1) + '%</td></tr>' +
+      '<tr><td>测试准确率</td><td class="r">' + (m.acc * 100).toFixed(1) + '%</td></tr>' +
+      '<tr><td>节点数 / 深度 / 叶</td><td class="r">' + m.nodes + ' / ' + m.depth + ' / ' + m.leaves + '</td></tr>';
+    var names = DIS.map(function (d) { return d.n; });
+    mm += '<tr><td colspan="2" style="padding-top:8px"><b>混淆矩阵（测试集）</b></td></tr>';
+    mm += '<tr><td class="small">真 \\ 判</td><td class="r small">' + names.map(function (n) { return n.slice(0, 3); }).join(' ').replace(/ /g, ' / ') + '</td></tr>';
+    names.forEach(function (a) {
+      var cells = names.map(function (b) {
+        var v = m.cm[a][b];
+        return '<span style="display:inline-block;min-width:22px;text-align:right;' +
+               (a === b && v ? 'color:var(--accent);font-weight:700' : '') + '">' + (v || 0) + '</span>';
+      }).join(' ');
+      mm += '<tr><td class="small">' + a + '</td><td class="r small">' + cells + '</td></tr>';
+    });
+    document.getElementById('d4-metrics').innerHTML = mm;
+
+    paintTree();
+    highlight(S.tree, c);
   }
 
-  /* =====================================================
-     9. 总渲染 & 交互
-     ===================================================== */
+  /* ---------------- 总入口 ---------------- */
 
   function paintAll() {
+    paintEvGrid();
     paintCases('bn');
     paintCases('dt');
-    paintEvGrid();
-    paintPosterior();
-    paintCPT();
-    paintTree();
-    highlight(S.tree, currentPatient());
-    paintDTPanel();
+    paintLessonBN();
+    paintLessonDT();
   }
+
+  /* ---------------- 事件 ---------------- */
 
   document.querySelector('.tabs').onclick = function (e) {
     var b = e.target.closest('[data-tab]');
     if (!b) return;
     var t = b.getAttribute('data-tab');
     [].forEach.call(this.children, function (o) { o.classList.toggle('on', o === b); });
-    document.getElementById('bn-stage').hidden = t !== 'bn';
-    document.getElementById('bn-panel').hidden = t !== 'bn';
-    document.getElementById('dt-stage').hidden = t !== 'dt';
-    document.getElementById('dt-panel').hidden = t !== 'dt';
+    document.getElementById('lesson-bn').hidden = t !== 'bn';
+    document.getElementById('panel-bn').hidden = t !== 'bn';
+    document.getElementById('lesson-dt').hidden = t !== 'dt';
+    document.getElementById('panel-dt').hidden = t !== 'dt';
   };
 
+  ['bn', 'dt'].forEach(function (w) {
+    var b = document.getElementById('evclear-' + w);
+    if (b) b.onclick = clearEvidence;
+  });
+
+  document.getElementById('evage').oninput = function (e) {
+    S.age = Math.max(0, Math.min(110, Number(e.target.value) || 0));
+    paintLessonDT();
+  };
+  document.getElementById('evsex').onclick = function (e) {
+    S.sex = S.sex === '男' ? '女' : '男';
+    e.target.textContent = S.sex;
+    paintLessonDT();
+  };
 
   document.getElementById('dt-depth').oninput = function (e) {
     S.dtDepth = Number(e.target.value);
     document.getElementById('v-depth').textContent = S.dtDepth;
-    trainDT(); paintTree(); highlight(S.tree, currentPatient()); paintDTPanel();
+    trainDT(); paintLessonDT();
   };
   document.getElementById('dt-leaf').oninput = function (e) {
     S.dtLeaf = Number(e.target.value);
     document.getElementById('v-leaf').textContent = S.dtLeaf;
-    trainDT(); paintTree(); highlight(S.tree, currentPatient()); paintDTPanel();
+    trainDT(); paintLessonDT();
   };
   document.getElementById('dt-topk').oninput = function (e) {
     S.dtTopK = Number(e.target.value);
     document.getElementById('v-topk').textContent = S.dtTopK === 0 ? '全部' : ('前 ' + S.dtTopK);
-    trainDT(); paintTree(); highlight(S.tree, currentPatient()); paintDTPanel();
+    trainDT(); paintLessonDT();
   };
 
   document.getElementById('theme').onclick = function () {
@@ -908,26 +1137,19 @@ svg{display:block}
     readPal(); paintAll();
   };
 
-  ['bn', 'dt'].forEach(function (w) {
-    var b = document.getElementById('evclear-' + w);
-    if (b) b.onclick = clearEvidence;
-  });
-  document.getElementById('evage').oninput = function (e) {
-    S.age = Math.max(0, Math.min(110, Number(e.target.value) || 0));
-    paintDTPanel(); highlight(S.tree, currentPatient());
-  };
-  document.getElementById('evsex').onclick = function (e) {
-    S.sex = S.sex === '男' ? '女' : '男';
-    e.target.textContent = S.sex;
-    paintDTPanel(); highlight(S.tree, currentPatient());
-  };
+  /* ---------------- 启动 ---------------- */
 
-  /* ---------- 启动 ---------- */
   readPal();
+  [].forEach.call(document.querySelectorAll('.codebox code'), function (c) {
+    c.innerHTML = hl(c.textContent);
+  });
+
   S.ev = {}; S.age = 40; S.sex = '男'; S.loadedCase = null; S.touched = false;
   loadData();
   trainDT();
-  paintDatasetStat();
+  document.getElementById('dstat').innerHTML =
+    '训练 <b>' + S.train.length.toLocaleString() + '</b>（每病 800）· 测试 <b>' + S.test.length.toLocaleString() +
+    '</b>（每病 200）· 疾病 <b>' + DIS.length + '</b> · 二元特征 <b>' + SYM.length + '</b>';
   clearEvidence();
 })();
 </script>
